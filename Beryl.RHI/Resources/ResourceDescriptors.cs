@@ -48,6 +48,31 @@ public readonly ref struct DepthInfo(bool writeDepth = true, ComparisonMode dept
 	}
 }
 
+public readonly ref struct BlendInfo(BlendOperation colorOperation = BlendOperation.Add, BlendFactor colorSourceFactor = BlendFactor.One, BlendFactor colorDestinationFactor = BlendFactor.Zero, BlendOperation alphaOperation = BlendOperation.Add, BlendFactor alphaSourceFactor = BlendFactor.One, BlendFactor alphaDestinationFactor = BlendFactor.Zero, bool enabled = false)
+{
+	public readonly bool Enabled = enabled;
+	public readonly BlendOperation ColorOperation = colorOperation;
+	public readonly BlendFactor ColorSourceFactor = colorSourceFactor;
+	public readonly BlendFactor ColorDestinationFactor = colorDestinationFactor;
+	public readonly BlendOperation AlphaOperation = alphaOperation;
+	public readonly BlendFactor AlphaSourceFactor = alphaSourceFactor;
+	public readonly BlendFactor AlphaDestinationFactor = alphaDestinationFactor;
+
+	/// <inheritdoc/>
+	public override int GetHashCode()
+	{
+		var hash = new HashCode();
+		hash.Add(Enabled);
+		hash.Add(ColorOperation);
+		hash.Add(ColorSourceFactor);
+		hash.Add(ColorDestinationFactor);
+		hash.Add(AlphaOperation);
+		hash.Add(AlphaSourceFactor);
+		hash.Add(AlphaDestinationFactor);
+		return hash.ToHashCode();
+	}
+}
+
 public readonly ref struct ComputePipelineDescriptor(ShaderDescriptor shader, ReadOnlySpan<ShaderResourceGroup> resourceGroups) : IAlwaysHashable
 {
 	public readonly ShaderDescriptor Shader = shader;
@@ -74,7 +99,7 @@ public readonly ref struct ComputePipelineDescriptor(ShaderDescriptor shader, Re
 	}
 }
 
-public readonly ref struct PipelineDescriptor(string passName, ShaderDescriptor vertShader, ShaderDescriptor fragShader, IFramebuffer output, ReadOnlySpan<ShaderResourceGroup> resourceGroups, CullingMode cullingMode = CullingMode.Back, DepthInfo depthInfo = default) : IAlwaysHashable
+public readonly ref struct PipelineDescriptor(string passName, ShaderDescriptor vertShader, ShaderDescriptor fragShader, IFramebuffer output, ReadOnlySpan<ShaderResourceGroup> resourceGroups, CullingMode cullingMode = CullingMode.Back, DepthInfo depthInfo = default, BlendInfo blendInfo = default) : IAlwaysHashable
 {
 	public readonly string PassName = passName;
 	public readonly ShaderDescriptor VertShader = vertShader;
@@ -83,6 +108,7 @@ public readonly ref struct PipelineDescriptor(string passName, ShaderDescriptor 
 	public readonly ReadOnlySpan<ShaderResourceGroup> ResourceGroups = resourceGroups;
 	public readonly CullingMode CullingMode = cullingMode;
 	public readonly DepthInfo DepthInfo = depthInfo;
+	public readonly BlendInfo BlendInfo = blendInfo;
 
 	/// <inheritdoc/>
 	public override int GetHashCode()
@@ -94,6 +120,7 @@ public readonly ref struct PipelineDescriptor(string passName, ShaderDescriptor 
 		hash.Add(Output);
 		hash.Add(CullingMode);
 		hash.Add(DepthInfo.GetHashCode());
+		hash.Add(BlendInfo.GetHashCode());
 		foreach (ref readonly var group in ResourceGroups)
 		{
 			hash.Add(group.Set);

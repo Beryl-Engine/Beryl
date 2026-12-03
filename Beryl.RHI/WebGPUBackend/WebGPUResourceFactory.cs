@@ -181,10 +181,20 @@ internal sealed class WebGPUResourceFactory(WebGPUDevice device) : IResourceFact
 				{
 					Format = output.Format,
 					WriteMask = ColorWriteMask.All,
-					Blend = key.PassName == "GUI" ? new BlendState // TODO: Obviously move this to shader attrib
+					Blend = key.BlendInfo.Enabled ? new BlendState
 					{
-						Color = new() { Operation = BlendOperation.Add, SrcFactor = BlendFactor.SrcAlpha, DstFactor = BlendFactor.OneMinusSrcAlpha },
-						Alpha = new() { Operation = BlendOperation.Add, SrcFactor = BlendFactor.One, DstFactor = BlendFactor.OneMinusSrcAlpha }
+						Color = new()
+						{
+							Operation = ToWebGPU(key.BlendInfo.ColorOperation),
+							SrcFactor = ToWebGPU(key.BlendInfo.ColorSourceFactor),
+							DstFactor = ToWebGPU(key.BlendInfo.ColorDestinationFactor)
+						},
+						Alpha = new()
+						{
+							Operation = ToWebGPU(key.BlendInfo.AlphaOperation),
+							SrcFactor = ToWebGPU(key.BlendInfo.AlphaSourceFactor),
+							DstFactor = ToWebGPU(key.BlendInfo.AlphaDestinationFactor)
+						}
 					} : null
 				}]
 			},
@@ -249,6 +259,31 @@ internal sealed class WebGPUResourceFactory(WebGPUDevice device) : IResourceFact
 
 		return result;
 	}
+
+	private static WebGpuSharp.BlendOperation ToWebGPU(BlendOperation operation) => operation switch
+	{
+		BlendOperation.Add => WebGpuSharp.BlendOperation.Add,
+		BlendOperation.Subtract => WebGpuSharp.BlendOperation.Subtract,
+		BlendOperation.ReverseSubtract => WebGpuSharp.BlendOperation.ReverseSubtract,
+		BlendOperation.Min => WebGpuSharp.BlendOperation.Min,
+		BlendOperation.Max => WebGpuSharp.BlendOperation.Max,
+		_ => throw new ArgumentOutOfRangeException(nameof(operation))
+	};
+
+	private static WebGpuSharp.BlendFactor ToWebGPU(BlendFactor factor) => factor switch
+	{
+		BlendFactor.Zero => WebGpuSharp.BlendFactor.Zero,
+		BlendFactor.One => WebGpuSharp.BlendFactor.One,
+		BlendFactor.SrcColor => WebGpuSharp.BlendFactor.Src,
+		BlendFactor.OneMinusSrcColor => WebGpuSharp.BlendFactor.OneMinusSrc,
+		BlendFactor.DstColor => WebGpuSharp.BlendFactor.Dst,
+		BlendFactor.OneMinusDstColor => WebGpuSharp.BlendFactor.OneMinusDst,
+		BlendFactor.SrcAlpha => WebGpuSharp.BlendFactor.SrcAlpha,
+		BlendFactor.OneMinusSrcAlpha => WebGpuSharp.BlendFactor.OneMinusSrcAlpha,
+		BlendFactor.DstAlpha => WebGpuSharp.BlendFactor.DstAlpha,
+		BlendFactor.OneMinusDstAlpha => WebGpuSharp.BlendFactor.OneMinusDstAlpha,
+		_ => throw new ArgumentOutOfRangeException(nameof(factor))
+	};
 
 	private static CompareFunction ToWebGPU(ComparisonMode comparison) => comparison switch
 	{

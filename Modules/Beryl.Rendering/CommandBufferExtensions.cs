@@ -106,7 +106,15 @@ public static class CommandBufferExtensions
 				output: cmd.CurrentFramebuffer,
 				resourceGroups: material.Shader.ResourceGroups.AsSpan(),
 				cullingMode: material.Shader.CullingMode,
-				depthInfo: new DepthInfo(material.Shader.DepthWrite, material.Shader.DepthComparison)
+				depthInfo: new DepthInfo(material.Shader.DepthWrite, material.Shader.DepthComparison),
+				blendInfo: new BlendInfo(
+					colorOperation: material.Shader.ColorBlendOperation,
+					colorSourceFactor: material.Shader.ColorSourceBlendFactor,
+					colorDestinationFactor: material.Shader.ColorDestinationBlendFactor,
+					alphaOperation: material.Shader.AlphaBlendOperation,
+					alphaSourceFactor: material.Shader.AlphaSourceBlendFactor,
+					alphaDestinationFactor: material.Shader.AlphaDestinationBlendFactor,
+					enabled: material.Shader.BlendEnabled)
 			);
 
 			FrameCountedResource<RenderItem> renderItem = RenderItemCache.Instance.GetOrCreate(new RenderItemKey(vertices, normals, uvs, indices, pipelineKey, resourceID));

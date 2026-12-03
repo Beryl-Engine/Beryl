@@ -74,6 +74,48 @@ public class Shader : Resource
 						else
 							BerylConsole.Warning($"Unsupported depth test mode '{attribute.GetArgumentValueInt(0)}'.");
 					}
+
+					if (attribute.Name == "BlendOperation")
+					{
+						if (TryParseBlendOperation(attribute.GetArgumentValueInt(0), out BlendOperation colorOperation))
+						{
+							ColorBlendOperation = colorOperation;
+							BlendEnabled = true;
+						}
+
+						if (TryParseBlendOperation(attribute.GetArgumentValueInt(1), out BlendOperation alphaOperation))
+						{
+							AlphaBlendOperation = alphaOperation;
+							BlendEnabled = true;
+						}
+					}
+
+					if (attribute.Name == "BlendFactors")
+					{
+						if (TryParseBlendFactor(attribute.GetArgumentValueInt(0), out BlendFactor colorSourceFactor))
+						{
+							ColorSourceBlendFactor = colorSourceFactor;
+							BlendEnabled = true;
+						}
+
+						if (TryParseBlendFactor(attribute.GetArgumentValueInt(1), out BlendFactor colorDestinationFactor))
+						{
+							ColorDestinationBlendFactor = colorDestinationFactor;
+							BlendEnabled = true;
+						}
+
+						if (TryParseBlendFactor(attribute.GetArgumentValueInt(2), out BlendFactor alphaSourceFactor))
+						{
+							AlphaSourceBlendFactor = alphaSourceFactor;
+							BlendEnabled = true;
+						}
+
+						if (TryParseBlendFactor(attribute.GetArgumentValueInt(3), out BlendFactor alphaDestinationFactor))
+						{
+							AlphaDestinationBlendFactor = alphaDestinationFactor;
+							BlendEnabled = true;
+						}
+					}
 				}
 
 				var resources = new List<ShaderResource>();
@@ -205,6 +247,27 @@ public class Shader : Resource
 	/// <summary> Whether or not the shader wants to write to the depth buffer. </summary>
 	public bool DepthWrite { get; private set; } = true;
 
+	/// <summary> Whether or not the shader wants to blend with the destination color. </summary>
+	public bool BlendEnabled { get; private set; }
+
+	/// <summary> The blend operation used for the color channel. </summary>
+	public BlendOperation ColorBlendOperation { get; private set; } = BlendOperation.Add;
+
+	/// <summary> The blend operation used for the alpha channel. </summary>
+	public BlendOperation AlphaBlendOperation { get; private set; } = BlendOperation.Add;
+
+	/// <summary> The source blend factor used for the color channel. </summary>
+	public BlendFactor ColorSourceBlendFactor { get; private set; } = BlendFactor.One;
+
+	/// <summary> The destination blend factor used for the color channel. </summary>
+	public BlendFactor ColorDestinationBlendFactor { get; private set; } = BlendFactor.Zero;
+
+	/// <summary> The source blend factor used for the alpha channel. </summary>
+	public BlendFactor AlphaSourceBlendFactor { get; private set; } = BlendFactor.One;
+
+	/// <summary> The destination blend factor used for the alpha channel. </summary>
+	public BlendFactor AlphaDestinationBlendFactor { get; private set; } = BlendFactor.Zero;
+
 	/// <summary> The shader's resource definitions. </summary>
 	public ImmutableArray<ShaderResource> Resources { get; private set; } = ImmutableArray<ShaderResource>.Empty;
 
@@ -251,6 +314,32 @@ public class Shader : Resource
 		commandBuffer.Object.End();
 
 		ModuleManager.GetModule<RenderingModule>()?.SubmitCommandBuffer(commandBuffer.Object);
+	}
+
+	private static bool TryParseBlendOperation(int value, out BlendOperation operation)
+	{
+		if (Enum.IsDefined(typeof(BlendOperation), value))
+		{
+			operation = (BlendOperation)value;
+			return true;
+		}
+
+		BerylConsole.Warning($"Unsupported blend operation '{value}'.");
+		operation = default;
+		return false;
+	}
+
+	private static bool TryParseBlendFactor(int value, out BlendFactor factor)
+	{
+		if (Enum.IsDefined(typeof(BlendFactor), value))
+		{
+			factor = (BlendFactor)value;
+			return true;
+		}
+
+		BerylConsole.Warning($"Unsupported blend factor '{value}'.");
+		factor = default;
+		return false;
 	}
 
 	private static ShaderStages ToShaderStage(SlangStage stage) => stage switch
