@@ -34,6 +34,33 @@ public enum DepthTestMode
     GreaterOrEqual
 };
 
+public enum BlendOperation
+{
+    Add,
+    Subtract,
+    ReverseSubtract,
+    Min,
+    Max
+};
+
+public enum BlendFactor
+{
+    Zero,
+    One,
+
+    SrcColor,
+    OneMinusSrcColor,
+
+    DstColor,
+    OneMinusDstColor,
+
+    SrcAlpha,
+    OneMinusSrcAlpha,
+
+    DstAlpha,
+    OneMinusDstAlpha
+};
+
 // -----------------------------------------------------------------------------
 // Shader Attributes.
 // -----------------------------------------------------------------------------
@@ -66,6 +93,24 @@ SHADER_ATTRIBUTE
 public struct DepthTestAttribute
 {
     DepthTestMode mode;
+};
+
+/// @brief Specifies how objects using this shader will use blend operations for color and alpha channels.
+SHADER_ATTRIBUTE
+public struct BlendOperationAttribute
+{
+    BlendOperation Color;
+    BlendOperation Alpha;
+};
+
+/// @brief Specifies how objects using this shader will use source and destination blend factors for color and alpha
+SHADER_ATTRIBUTE
+public struct BlendFactorsAttribute
+{
+    BlendFactor SrcColor;
+    BlendFactor DstColor;
+    BlendFactor SrcAlpha;
+    BlendFactor DstAlpha;
 };
 
 // -----------------------------------------------------------------------------

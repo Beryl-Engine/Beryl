@@ -11,6 +11,9 @@ SHADER_ATTRIBUTES(
     [CullMode(CullingMode::None)]
     [DepthWrite(DepthWriteMode::Off)]
     [DepthTest(DepthTestMode::Always)]
+
+    [BlendOperation(BlendOperation::Add, BlendOperation::Add)]
+    [BlendFactors(BlendFactor::SrcAlpha, BlendFactor::OneMinusSrcAlpha, BlendFactor::One, BlendFactor::OneMinusSrcAlpha)]
 )
 
 SHADER_PARAMETERS(
