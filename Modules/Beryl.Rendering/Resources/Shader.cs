@@ -36,155 +36,163 @@ public class Shader : Resource
 		get => field;
 		set
 		{
-			SlangCompilationResult comp = ShaderBaker.SlangToSpirV(value, Name);
 
-			StageBytecode = comp.Stages.ToImmutableDictionary(kvp => ToShaderStage(kvp.Key), kvp => kvp.Value);
-
-			foreach (var attribute in comp.ShaderAttributes)
+			try
 			{
-				if (attribute.Name == "ShaderPass")
-					Pass = attribute.GetArgumentValueString(0);
+				SlangCompilationResult comp = ShaderBaker.SlangToSpirV(value, Name);
+				StageBytecode = comp.Stages.ToImmutableDictionary(kvp => ToShaderStage(kvp.Key), kvp => kvp.Value);
 
-				if (attribute.Name == "CullMode")
+				foreach (var attribute in comp.ShaderAttributes)
 				{
-					if (Enum.IsDefined(typeof(CullingMode), attribute.GetArgumentValueInt(0)))
-						CullingMode = (CullingMode)attribute.GetArgumentValueInt(0);
-					else
-						BerylConsole.Warning($"Unsupported culling mode '{attribute.GetArgumentValueInt(0)}'.");
-				}
+					if (attribute.Name == "ShaderPass")
+						Pass = attribute.GetArgumentValueString(0);
 
-				if (attribute.Name == "DepthWrite")
-				{
-					int mode = attribute.GetArgumentValueInt(0);
-
-					if (mode == 1)
-						DepthWrite = true;
-					else if (mode == 0)
-						DepthWrite = false;
-					else
-						BerylConsole.Warning($"Unsupported depth write mode '{mode}'.");
-				}
-
-				if (attribute.Name == "DepthTest")
-				{
-					if (Enum.IsDefined(typeof(ComparisonMode), attribute.GetArgumentValueInt(0)))
-						DepthComparison = (ComparisonMode)attribute.GetArgumentValueInt(0);
-					else
-						BerylConsole.Warning($"Unsupported depth test mode '{attribute.GetArgumentValueInt(0)}'.");
-				}
-			}
-
-			var resources = new List<ShaderResource>();
-			MaterialParameters = ImmutableArray<ShaderParameter>.Empty;
-
-			foreach (var resource in comp.Resources)
-			{
-				var parameters = new List<ShaderParameter>();
-
-				for (uint i = 0; i < resource.TypeLayout.ElementTypeLayout.FieldCount; i++)
-				{
-					var @field = resource.TypeLayout.ElementTypeLayout.GetFieldByIndex(i);
-
-					if (!Enum.TryParse(@field.Type.Name, true, out ShaderParameter.ParamType type))
+					if (attribute.Name == "CullMode")
 					{
-						BerylConsole.Warning($"Unsupported shader parameter type '{@field.Type.Name}'.");
-						continue;
+						if (Enum.IsDefined(typeof(CullingMode), attribute.GetArgumentValueInt(0)))
+							CullingMode = (CullingMode)attribute.GetArgumentValueInt(0);
+						else
+							BerylConsole.Warning($"Unsupported culling mode '{attribute.GetArgumentValueInt(0)}'.");
 					}
 
-					ShaderValue? defaultValue = null;
-
-					for (uint j = 0; j < @field.Variable.AttributeCount; j++)
+					if (attribute.Name == "DepthWrite")
 					{
-						var attribute = @field.Variable.GetAttribute(j);
+						int mode = attribute.GetArgumentValueInt(0);
 
-						// Hacky
-						switch (attribute.Name)
+						if (mode == 1)
+							DepthWrite = true;
+						else if (mode == 0)
+							DepthWrite = false;
+						else
+							BerylConsole.Warning($"Unsupported depth write mode '{mode}'.");
+					}
+
+					if (attribute.Name == "DepthTest")
+					{
+						if (Enum.IsDefined(typeof(ComparisonMode), attribute.GetArgumentValueInt(0)))
+							DepthComparison = (ComparisonMode)attribute.GetArgumentValueInt(0);
+						else
+							BerylConsole.Warning($"Unsupported depth test mode '{attribute.GetArgumentValueInt(0)}'.");
+					}
+				}
+
+				var resources = new List<ShaderResource>();
+				MaterialParameters = ImmutableArray<ShaderParameter>.Empty;
+
+				foreach (var resource in comp.Resources)
+				{
+					var parameters = new List<ShaderParameter>();
+
+					for (uint i = 0; i < resource.TypeLayout.ElementTypeLayout.FieldCount; i++)
+					{
+						var @field = resource.TypeLayout.ElementTypeLayout.GetFieldByIndex(i);
+
+						if (!Enum.TryParse(@field.Type.Name, true, out ShaderParameter.ParamType type))
 						{
-							case "DefaultFloat":
-								defaultValue = new ShaderValue.Float(attribute.GetArgumentValueFloat(0));
-								break;
-
-							case "DefaultInt":
-								defaultValue = new ShaderValue.Int(attribute.GetArgumentValueInt(0));
-								break;
-
-							case "DefaultFloat2":
-								defaultValue = new ShaderValue.Vector(attribute.GetArgumentValueFloat(0), attribute.GetArgumentValueFloat(1));
-								break;
-
-							case "DefaultFloat3":
-								defaultValue = new ShaderValue.Vector(attribute.GetArgumentValueFloat(0), attribute.GetArgumentValueFloat(1), attribute.GetArgumentValueFloat(2));
-								break;
-
-							case "DefaultFloat4":
-								defaultValue = new ShaderValue.Vector(attribute.GetArgumentValueFloat(0), attribute.GetArgumentValueFloat(1), attribute.GetArgumentValueFloat(2), attribute.GetArgumentValueFloat(3));
-								break;
-
-							case "DefaultTexture":
-								defaultValue = new ShaderValue.SampledTexture2D(attribute.GetArgumentValueString(0));
-								break;
+							BerylConsole.Warning($"Unsupported shader parameter type '{@field.Type.Name}'.");
+							continue;
 						}
-					}
 
-					var parameter = new ShaderParameter(@field.Name, type, defaultValue);
-					parameters.Add(parameter);
+						ShaderValue? defaultValue = null;
 
-					if (type == ShaderParameter.ParamType.SampledTexture2D)
-					{
-						// Slang assigns separate descriptor slots to the wrapper's texture and sampler.
-						for (uint j = 0; j < @field.TypeLayout.FieldCount; j++)
+						for (uint j = 0; j < @field.Variable.AttributeCount; j++)
 						{
-							var member = @field.TypeLayout.GetFieldByIndex(j);
-							ResourceKind kind = member.Type.Kind switch
+							var attribute = @field.Variable.GetAttribute(j);
+
+							// Hacky
+							switch (attribute.Name)
 							{
-								SlangTypeKind.Resource => ResourceKind.TextureReadOnly,
-								SlangTypeKind.SamplerState => ResourceKind.Sampler,
-								_ => throw new NotSupportedException($"Unsupported sampled texture member '{member.Name}'.")
-							};
-							resources.Add(new ShaderResource(
-								$"{resource.Name}.{@field.Name}.{member.Name}", kind,
-								(uint)(resource.GetOffset(SlangParameterCategory.DescriptorTableSlot)
-									+ @field.GetOffset(SlangParameterCategory.DescriptorTableSlot)
-									+ member.GetOffset(SlangParameterCategory.DescriptorTableSlot)),
-								(uint)resource.GetOffset(SlangParameterCategory.SubElementRegisterSpace),
-								[parameter], 0));
+								case "DefaultFloat":
+									defaultValue = new ShaderValue.Float(attribute.GetArgumentValueFloat(0));
+									break;
+
+								case "DefaultInt":
+									defaultValue = new ShaderValue.Int(attribute.GetArgumentValueInt(0));
+									break;
+
+								case "DefaultFloat2":
+									defaultValue = new ShaderValue.Vector(attribute.GetArgumentValueFloat(0), attribute.GetArgumentValueFloat(1));
+									break;
+
+								case "DefaultFloat3":
+									defaultValue = new ShaderValue.Vector(attribute.GetArgumentValueFloat(0), attribute.GetArgumentValueFloat(1), attribute.GetArgumentValueFloat(2));
+									break;
+
+								case "DefaultFloat4":
+									defaultValue = new ShaderValue.Vector(attribute.GetArgumentValueFloat(0), attribute.GetArgumentValueFloat(1), attribute.GetArgumentValueFloat(2), attribute.GetArgumentValueFloat(3));
+									break;
+
+								case "DefaultTexture":
+									defaultValue = new ShaderValue.SampledTexture2D(attribute.GetArgumentValueString(0));
+									break;
+							}
+						}
+
+						var parameter = new ShaderParameter(@field.Name, type, defaultValue);
+						parameters.Add(parameter);
+
+						if (type == ShaderParameter.ParamType.SampledTexture2D)
+						{
+							// Slang assigns separate descriptor slots to the wrapper's texture and sampler.
+							for (uint j = 0; j < @field.TypeLayout.FieldCount; j++)
+							{
+								var member = @field.TypeLayout.GetFieldByIndex(j);
+								ResourceKind kind = member.Type.Kind switch
+								{
+									SlangTypeKind.Resource => ResourceKind.TextureReadOnly,
+									SlangTypeKind.SamplerState => ResourceKind.Sampler,
+									_ => throw new NotSupportedException($"Unsupported sampled texture member '{member.Name}'.")
+								};
+								resources.Add(new ShaderResource(
+									$"{resource.Name}.{@field.Name}.{member.Name}", kind,
+									(uint)(resource.GetOffset(SlangParameterCategory.DescriptorTableSlot)
+										+ @field.GetOffset(SlangParameterCategory.DescriptorTableSlot)
+										+ member.GetOffset(SlangParameterCategory.DescriptorTableSlot)),
+									(uint)resource.GetOffset(SlangParameterCategory.SubElementRegisterSpace),
+									[parameter], 0));
+							}
 						}
 					}
+
+					if (resource.Name == "Parameters")
+						MaterialParameters = parameters.ToImmutableArray();
+
+					var elementType = resource.TypeLayout;
+
+					uint size = (uint)elementType.ElementTypeLayout.GetSize(SlangParameterCategory.Uniform);
+
+					if (size > 0)
+						resources.Add(new ShaderResource(
+						resource.Name,
+						ResourceKind.UniformBuffer,
+						(uint)resource.GetOffset(SlangParameterCategory.DescriptorTableSlot),
+						(uint)resource.GetOffset(SlangParameterCategory.SubElementRegisterSpace),
+						parameters,
+						size));
 				}
 
-				if (resource.Name == "Parameters")
-					MaterialParameters = parameters.ToImmutableArray();
+				Resources = resources.OrderBy(r => r.Set).ThenBy(r => r.Binding).ToImmutableArray();
 
-				var elementType = resource.TypeLayout;
+				ResourceGroups = Resources
+					.GroupBy(r => r.Set)
+					.Select(g => new ShaderResourceGroup
+					{
+						Set = g.Key,
+						Resources = g.OrderBy(r => r.Binding).ToImmutableArray(),
+						LayoutElements = g.OrderBy(r => r.Binding)
+							.Select(r => new ResourceLayoutElementDescription(r.Name, r.Kind, ShaderStages.Vertex | ShaderStages.Fragment | ShaderStages.Compute, r.Binding))
+							.ToImmutableArray()
+					})
+					.ToImmutableArray();
 
-				uint size = (uint)elementType.ElementTypeLayout.GetSize(SlangParameterCategory.Uniform);
-
-				if (size > 0)
-					resources.Add(new ShaderResource(
-					resource.Name,
-					ResourceKind.UniformBuffer,
-					(uint)resource.GetOffset(SlangParameterCategory.DescriptorTableSlot),
-					(uint)resource.GetOffset(SlangParameterCategory.SubElementRegisterSpace),
-					parameters,
-					size));
+				field = value;
+				ID = Guid.NewGuid();
 			}
-
-			Resources = resources.OrderBy(r => r.Set).ThenBy(r => r.Binding).ToImmutableArray();
-
-			ResourceGroups = Resources
-				.GroupBy(r => r.Set)
-				.Select(g => new ShaderResourceGroup
-				{
-					Set = g.Key,
-					Resources = g.OrderBy(r => r.Binding).ToImmutableArray(),
-					LayoutElements = g.OrderBy(r => r.Binding)
-						.Select(r => new ResourceLayoutElementDescription(r.Name, r.Kind, ShaderStages.Vertex | ShaderStages.Fragment | ShaderStages.Compute, r.Binding))
-						.ToImmutableArray()
-				})
-				.ToImmutableArray();
-
-			field = value;
-			ID = Guid.NewGuid();
+			catch(Exception ex)
+			{
+				BerylConsole.Exception(ex);
+				field = Material.Default.Shader.Source; // This recompiles, kinda dumb.
+			}
 		}
 	}
 
