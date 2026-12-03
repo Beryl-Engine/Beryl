@@ -8,9 +8,9 @@ import Beryl.Attributes;
 
 SHADER_ATTRIBUTES(
     [ShaderPass("GUI")]
-    [CullMode(CullingMode.None)]
-    [DepthWrite(DepthWriteMode.Off)]
-    [DepthTest(DepthTestMode.Always)]
+    [CullMode(CullingMode::None)]
+    [DepthWrite(DepthWriteMode::Off)]
+    [DepthTest(DepthTestMode::Always)]
 )
 
 SHADER_PARAMETERS(
