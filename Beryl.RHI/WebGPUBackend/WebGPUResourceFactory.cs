@@ -23,10 +23,13 @@ internal sealed class WebGPUResourceFactory(WebGPUDevice device) : IResourceFact
 		WebGpuSharp.BufferUsage usage = WebGpuSharp.BufferUsage.CopyDst;
 		if (key.Usage.HasFlag(Resources.BufferUsage.VertexBuffer))
 			usage |= WebGpuSharp.BufferUsage.Vertex;
+
 		if (key.Usage.HasFlag(Resources.BufferUsage.IndexBuffer))
 			usage |= WebGpuSharp.BufferUsage.Index;
+
 		if (key.Usage.HasFlag(Resources.BufferUsage.UniformBuffer))
 			usage |= WebGpuSharp.BufferUsage.Uniform;
+
 		ArgumentOutOfRangeException.ThrowIfZero(key.Size);
 		return new WebGPUBuffer(device.Device.CreateBuffer(new WebGpuSharp.BufferDescriptor
 		{
@@ -171,7 +174,20 @@ internal sealed class WebGPUResourceFactory(WebGPUDevice device) : IResourceFact
 						new VertexAttribute { ShaderLocation = 2, Offset = 24, Format = VertexFormat.Float32x2 }]
 				}]
 			},
-			Fragment = new() { Module = fragment.Resource, Targets = [new ColorTargetState { Format = output.Format, WriteMask = ColorWriteMask.All }] },
+			Fragment = new()
+			{
+				Module = fragment.Resource,
+				Targets = [new ColorTargetState
+				{
+					Format = output.Format,
+					WriteMask = ColorWriteMask.All,
+					Blend = key.PassName == "GUI" ? new BlendState // TODO: Obviously move this to shader attrib
+					{
+						Color = new() { Operation = BlendOperation.Add, SrcFactor = BlendFactor.SrcAlpha, DstFactor = BlendFactor.OneMinusSrcAlpha },
+						Alpha = new() { Operation = BlendOperation.Add, SrcFactor = BlendFactor.One, DstFactor = BlendFactor.OneMinusSrcAlpha }
+					} : null
+				}]
+			},
 			Primitive = new()
 			{
 				Topology = PrimitiveTopology.TriangleList,

@@ -17,7 +17,7 @@ public class GUIModule : BaseModule
 	public PaintEngine PaintEngine { get; set; } = new();
 
 	/// <summary> The root widget. </summary>
-	/// <remarks> This fills the entire viewport. </remarks>
+	/// <remarks> This is invisible and fills the entire viewport. </remarks>
 	public Widget RootWidget { get; set; } = new() { BackgroundColor = Color.Transparent, Layout = new AnchorLayout(AnchorLayout.AnchorPoint.Center) };
 
 	/// <summary> User scale applied in addition to the window's DPI scaling. </summary>
@@ -39,7 +39,8 @@ public class GUIModule : BaseModule
 		Application.OnUpdate += Update;
 		Widget widget = new()
 		{
-			Rect = new(0, 0, 16, 16)
+			Rect = new(0, 0, 6, 6),
+			CornerRadius = 5,
 		};
 
 		RootWidget.Children.Add(widget);

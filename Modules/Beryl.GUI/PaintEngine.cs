@@ -18,14 +18,19 @@ public class PaintEngine
 {
 	private Shader? rectShader;
 
-	/// <summary> Framebuffer pixels per logical unit, set by GUIModule for DPI and user scaling. </summary>
+	/// <summary> Framebuffer pixels per logical unit. </summary>
 	public Vector2 CoordinateScale { get; set; } = Vector2.One;
 
-	/// <summary> Queues a rectangle in logical coordinates. </summary>
-	public void DrawRect(Rect rect, Color color)
+	/// <summary> Queues the given <see cref="Rect"/> to be drawn with the specified <see cref="Color"/>. </summary>
+	public void DrawRect(Rect rect, Color color) => DrawRoundedRect(rect, color, 0);
+
+	/// <summary> Queues the given <see cref="Rect"/> to be drawn with rounded edges and with the specified <see cref="Color"/>. </summary>
+	public void DrawRoundedRect(Rect rect, Color color, float radius)
 	{
 		if (rect.Size.X <= 0 || rect.Size.Y <= 0 || color.A <= 0)
 			return;
+
+		radius = System.Math.Clamp(radius, 0, System.MathF.Min(rect.Size.X, rect.Size.Y) * 0.5f);
 
 		var viewport = Application.Window.InternalWindow.FramebufferSize;
 		if (viewport.X <= 0 || viewport.Y <= 0)
@@ -33,7 +38,6 @@ public class PaintEngine
 
 		var rendering = ModuleManager.GetModule<RenderingModule>();
 		rectShader ??= Application.ResourceProvider.GetResource<Shader>("Assets/Defaults/Rect.slang");
-
 		if (rectShader == null || rendering == null)
 			return;
 
@@ -41,7 +45,9 @@ public class PaintEngine
 		material.SetProperty("Color", new ShaderValue.Vector(color.R, color.G, color.B, color.A));
 		material.SetProperty("RectPosition", new ShaderValue.Vector(rect.Position.X * CoordinateScale.X, rect.Position.Y * CoordinateScale.Y));
 		material.SetProperty("RectSize", new ShaderValue.Vector(rect.Size.X * CoordinateScale.X, rect.Size.Y * CoordinateScale.Y));
+		material.SetProperty("CornerRadius", new ShaderValue.Float(radius));
 		material.SetProperty("ViewportSize", new ShaderValue.Vector(viewport.X, viewport.Y));
+		material.SetProperty("CoordinateScale", new ShaderValue.Vector(CoordinateScale.X, CoordinateScale.Y));
 
 		rendering.QueueObject(new RectRenderable(material), Matrix4x4.Identity);
 	}
@@ -50,11 +56,21 @@ public class PaintEngine
 	{
 		private static readonly ImmutableArray<Vector3> vertices = [new(0, 0, 0), new(1, 0, 0), new(1, 1, 0), new(0, 1, 0)];
 		private static readonly ImmutableArray<uint> indices = [0, 1, 2, 0, 2, 3];
+		private static readonly ImmutableArray<Vector2> uvs = [new(0, 0), new(1, 0), new(1, 1), new(0, 1)];
 
-		public ImmutableArray<Vector3> Vertices => vertices;
-		public ImmutableArray<Vector3> Normals => [];
-		public ImmutableArray<Vector2> UVs => [];
-		public ImmutableArray<uint> Indices => indices;
+		/// <inheritdoc/>
 		public Material Material { get; } = material;
+
+		/// <inheritdoc/>
+		public ImmutableArray<Vector3> Vertices => vertices;
+
+		/// <inheritdoc/>
+		public ImmutableArray<Vector3> Normals => [];
+
+		/// <inheritdoc/>
+		public ImmutableArray<Vector2> UVs => uvs;
+
+		/// <inheritdoc/>
+		public ImmutableArray<uint> Indices => indices;
 	}
 }

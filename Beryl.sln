@@ -32,6 +32,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Beryl.VirtualReality", "Mod
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Beryl.Assemblies", "Beryl.Assemblies\Beryl.Assemblies.csproj", "{8E73D1CC-5812-477A-A4F4-C89D0309C3D8}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Beryl.Editor", "Beryl.Editor\Beryl.Editor.csproj", "{C68C4CA4-E861-4667-A210-FD3F8EAA053C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -90,6 +92,10 @@ Global
 		{8E73D1CC-5812-477A-A4F4-C89D0309C3D8}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8E73D1CC-5812-477A-A4F4-C89D0309C3D8}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8E73D1CC-5812-477A-A4F4-C89D0309C3D8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C68C4CA4-E861-4667-A210-FD3F8EAA053C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C68C4CA4-E861-4667-A210-FD3F8EAA053C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C68C4CA4-E861-4667-A210-FD3F8EAA053C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C68C4CA4-E861-4667-A210-FD3F8EAA053C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -103,6 +109,7 @@ Global
 		{5C2D351E-F5F2-4F34-8FC4-9D2F8B94AA2D} = {36C8767E-D111-47FF-BC51-C5C40220331B}
 		{35D62D7D-7AD6-4312-A76C-B5ACC3900723} = {36C8767E-D111-47FF-BC51-C5C40220331B}
 		{987D14DF-081F-465C-AB42-9EE59718030E} = {36C8767E-D111-47FF-BC51-C5C40220331B}
+		{C68C4CA4-E861-4667-A210-FD3F8EAA053C} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {E79CEB70-7EFC-4178-88BA-524C039C0197}

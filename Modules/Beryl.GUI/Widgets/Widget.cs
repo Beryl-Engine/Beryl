@@ -20,6 +20,9 @@ public class Widget
 	/// <summary> The <see cref="Color"/> to draw the background with. </summary>
 	public Color BackgroundColor { get; set; } = Color.White;
 
+	/// <summary> Background corner radius. </summary>
+	public float CornerRadius { get; set; }
+
 	/// <summary> The bounds produced by the <see cref="Layout"/>. </summary>
 	public Rect Bounds { get; private set; }
 
@@ -50,7 +53,7 @@ public class Widget
 	public virtual void Update() { }
 
 	/// <summary> Called when the <see cref="Widget"/> requests a draw. </summary>
-	public virtual void Draw(PaintEngine pEngine) => pEngine.DrawRect(Bounds, BackgroundColor);
+	public virtual void Draw(PaintEngine pEngine) => pEngine.DrawRoundedRect(Bounds, BackgroundColor, CornerRadius);
 
 	/// <summary> Computes the desired size. </summary>
 	public void Measure(Vector2 availableSize)
