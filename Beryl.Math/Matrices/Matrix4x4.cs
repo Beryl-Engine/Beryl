@@ -18,11 +18,6 @@ using System.Runtime.Intrinsics.X86;
 /// </remarks>
 public struct Matrix4x4 : IEquatable<Matrix4x4>
 {
-	private Vector128<float> row0;
-	private Vector128<float> row1;
-	private Vector128<float> row2;
-	private Vector128<float> row3;
-
 	#region Components
 	public float M11 { readonly get => row0[0]; set => row0 = Vector128.WithElement(row0, 0, value); }
 	public float M12 { readonly get => row0[1]; set => row0 = Vector128.WithElement(row0, 1, value); }
@@ -44,6 +39,14 @@ public struct Matrix4x4 : IEquatable<Matrix4x4>
 	public float M43 { readonly get => row3[2]; set => row3 = Vector128.WithElement(row3, 2, value); }
 	public float M44 { readonly get => row3[3]; set => row3 = Vector128.WithElement(row3, 3, value); }
 	#endregion
+
+	/// <summary> Returns whether this matrix is the identity matrix. </summary>
+	public readonly bool IsIdentity => row0 == Vector128.Create(1f, 0f, 0f, 0f) && row1 == Vector128.Create(0f, 1f, 0f, 0f) && row2 == Vector128.Create(0f, 0f, 1f, 0f) && row3 == Vector128.Create(0f, 0f, 0f, 1f);
+
+	private Vector128<float> row0;
+	private Vector128<float> row1;
+	private Vector128<float> row2;
+	private Vector128<float> row3;
 
 	/// <summary> Creates a new instance of <see cref="Matrix4x4"/> with the specified components. </summary>
 	public Matrix4x4(
@@ -72,9 +75,6 @@ public struct Matrix4x4 : IEquatable<Matrix4x4>
 											0, 1, 0, 0,
 											0, 0, 1, 0,
 											0, 0, 0, 1);
-
-	/// <summary> Returns whether this matrix is the identity matrix. </summary>
-	public readonly bool IsIdentity => row0 == Vector128.Create(1f, 0f, 0f, 0f) && row1 == Vector128.Create(0f, 1f, 0f, 0f) && row2 == Vector128.Create(0f, 0f, 1f, 0f) && row3 == Vector128.Create(0f, 0f, 0f, 1f);
 
 	#region Factory Methods
 
