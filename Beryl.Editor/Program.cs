@@ -42,19 +42,32 @@ internal sealed class Program
 
 			cube.RigidBody.Colliders.Add(new BoxCollider(1, 1, 1));
 
-			Button exitButton = new()
+			Widget toolbar = new()
 			{
-				Rect = new(0, 0, 30, 30)
+				Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 5f),
 			};
 
-			exitButton.Pressed += Application.Window.Close;
+			toolbar.StyleOverrides.Background = Color.Transparent;
+
+			Button fileButton = new()
+			{
+				Rect = new(0, 0, 40, 20)
+			};
+
+			Button editButton = new()
+			{
+				Rect = new(0, 0, 40, 20)
+			};
+
+			toolbar.Children.Add(fileButton);
+			toolbar.Children.Add(editButton);
 
 			var gui = ModuleManager.GetModule<GUIModule>();
 			if (gui != null)
 			{
 				// hack
-				gui.RootWidget.Layout = new AnchorLayout(AnchorLayout.AnchorPoint.TopRight);
-				gui.RootWidget.Children.Add(exitButton);
+				gui.RootWidget.Layout = new AnchorLayout(AnchorLayout.AnchorPoint.TopLeft);
+				gui.RootWidget.Children.Add(toolbar);
 			}
 
 			ModuleManager.GetModule<SceneModule>()?.CurrentScene.StartAll();
