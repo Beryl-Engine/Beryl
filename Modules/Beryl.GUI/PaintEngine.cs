@@ -160,6 +160,17 @@ public class PaintEngine
 		material.SetProperty("ViewportSize", new ShaderValue.Vector(viewport.X, viewport.Y));
 		material.SetProperty("CoordinateScale", new ShaderValue.Vector(CoordinateScale.X, CoordinateScale.Y));
 
+		if (font.DistanceFieldScale > 0)
+		{
+			float coordinateScale = (CoordinateScale.X + CoordinateScale.Y) * 0.5f;
+			float textScale = actualSize / font.Size * coordinateScale;
+			float sdfScale = 255f * textScale / font.DistanceFieldScale;
+			float sdfBias = 0.5f - 128f * textScale / font.DistanceFieldScale;
+
+			material.SetProperty("SdfScale", new ShaderValue.Float(sdfScale));
+			material.SetProperty("SdfBias", new ShaderValue.Float(sdfBias));
+		}
+
 		rendering.QueueObject(new TextRenderable(material, vertices.ToImmutableArray(), uvs.ToImmutableArray(), indices.ToImmutableArray()), Matrix4x4.Identity);
 	}
 

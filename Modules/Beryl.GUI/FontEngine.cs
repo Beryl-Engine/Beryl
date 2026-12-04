@@ -3,6 +3,7 @@
 
 using Beryl.Math;
 using Beryl.Rendering.Resources;
+using Beryl.RHI.Resources;
 using StbTrueTypeNext;
 
 namespace Beryl.GUI;
@@ -12,6 +13,10 @@ internal static class FontEngine
 	private const int AtlasWidth = 512;
 	private const int AtlasHeight = 512;
 	internal const int FontSize = 32;
+
+	internal const int SdfPadding = 4;
+	internal const float SdfPixelDistanceScale = 128;
+
 	private const int Padding = 1;
 
 	private const int FirstCharacter = 32;
@@ -24,9 +29,7 @@ internal static class FontEngine
 		int XOffset,
 		int YOffset,
 		float Advance,
-		float BearingX,
-		byte[]? Bitmap,
-		int BitmapOffset
+		byte[] Bitmap
 	);
 
 	/// <summary> Loads a <see cref="Font"/> from it's byte data. </summary>
@@ -34,6 +37,9 @@ internal static class FontEngine
 	{
 		var font = new STBFont(data.ToArray()); // Anyway to not allocate array here?
 		float scale = font.ScaleForPixelHeight(FontSize);
+
+		float pixelDistanceScale = SdfPixelDistanceScale / SdfPadding;
+		byte onEdgeValue = 128;
 
 		var glyphBitmaps = new List<GlyphBitmap>();
 
@@ -43,20 +49,28 @@ internal static class FontEngine
 			if (glyphIndex == 0 && codepoint != FirstCharacter)
 				continue;
 
-			var bitmap = font.CreateGlyphBitmap(glyphIndex, scale, scale);
+			byte[]? bitmap = font.GetGlyphSDF(
+				scale,
+				glyphIndex,
+				SdfPadding,
+				onEdgeValue,
+				pixelDistanceScale,
+				out int width,
+				out int height,
+				out int xOffset,
+				out int yOffset
+			);
 
-			font.GetGlyphHMetrics(glyphIndex, out int advanceWidth, out int leftSideBearing);
+			font.GetGlyphHMetrics(glyphIndex, out int advanceWidth, out _);
 
 			glyphBitmaps.Add(new(
 				codepoint,
-				bitmap?.Width ?? 0,
-				bitmap?.Height ?? 0,
-				bitmap?.XOffset ?? 0,
-				bitmap?.YOffset ?? 0,
+				bitmap == null ? 0 : width,
+				bitmap == null ? 0 : height,
+				xOffset,
+				yOffset,
 				advanceWidth * scale,
-				leftSideBearing * scale,
-				bitmap?.Bitmap,
-				bitmap?.BitmapOffset ?? 0
+				bitmap ?? []
 			));
 		}
 
@@ -82,18 +96,10 @@ internal static class FontEngine
 			if (cursorY + height + Padding > AtlasHeight)
 				throw new InvalidDataException("Font glyphs exceeded the atlas dimensions.");
 
-			if (glyph.Bitmap != null && width > 0 && height > 0)
+			if (width > 0 && height > 0)
 			{
 				for (int y = 0; y < height; y++)
-				{
-					Array.Copy(
-						glyph.Bitmap,
-						glyph.BitmapOffset + y * width,
-						pixels,
-						(cursorY + y) * AtlasWidth + cursorX,
-						width
-					);
-				}
+					Array.Copy(glyph.Bitmap, y * width, pixels, (cursorY + y) * AtlasWidth + cursorX, width);
 			}
 
 			glyphs.Add(glyph.Codepoint, new(
@@ -101,7 +107,7 @@ internal static class FontEngine
 				cursorY,
 				width,
 				height,
-				glyph.BearingX + glyph.XOffset,
+				glyph.XOffset,
 				-glyph.YOffset,
 				glyph.Advance
 			));
@@ -110,9 +116,16 @@ internal static class FontEngine
 			rowHeight = Mathematics.Max(rowHeight, height);
 		}
 
-		Texture atlas = new(AtlasWidth, AtlasHeight, RHI.Resources.TextureFormat.R8, pixels);
+		var sampler = new Sampler
+		{
+			Filter = SamplerFilter.Linear,
+			WrapU = TextureWrapMode.Clamp,
+			WrapV = TextureWrapMode.Clamp
+		};
 
-		var result = new Font(atlas, FontSize);
+		Texture atlas = new(AtlasWidth, AtlasHeight, TextureFormat.R8, pixels, sampler);
+
+		var result = new Font(atlas, FontSize, SdfPadding, pixelDistanceScale);
 		foreach (var glyph in glyphs)
 			result.Glyphs.Add(glyph.Key, glyph.Value);
 

@@ -28,6 +28,12 @@ SHADER_PARAMETERS(
 
     [DefaultFloat2(1, 1)]
     float2 CoordinateScale;
+
+    [DefaultFloat(1)]
+    float SdfScale;
+
+    [DefaultFloat(0)]
+    float SdfBias;
 )
 
 [Shader("vertex")]
@@ -47,6 +53,6 @@ VertexOutput Vertex(VertexInput i)
 [Shader("fragment")]
 float4 Fragment(VertexOutput i) : SV_Target
 {
-    float alpha = Parameters.Image.Sample(i.UV).r;
+    float alpha = saturate(Parameters.Image.Sample(i.UV).r * Parameters.SdfScale + Parameters.SdfBias);
     return float4(Parameters.Color.rgb, Parameters.Color.a * alpha);
 }

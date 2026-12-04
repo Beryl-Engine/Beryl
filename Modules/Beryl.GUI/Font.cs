@@ -23,13 +23,21 @@ public class Font : Resource
 	/// <summary> The size that this <see cref="Font"/>'s glyphs were rasterized at. </summary>
 	public int Size { get; }
 
-	/// <summary> Default engine <see cref="Font"/>. </summary>
-	public static Font Default { get; } = Application.ResourceProvider.GetResource<Font>("Assets/Defaults/Poppins-Regular.ttf") ?? new Font(new Texture(0, 0, TextureFormat.R8), 32);
+	/// <summary> Pixels of distance field padding stored around each glyph in <see cref="FontAtlas"/>. </summary>
+	public int Padding { get; }
 
-	internal Font(Texture atlas, int size)
+	/// <summary> Multiplier that maps signed distance in pixels to the stored byte range. </summary>
+	public float DistanceFieldScale { get; }
+
+	/// <summary> Default engine <see cref="Font"/>. </summary>
+	public static Font Default { get; } = Application.ResourceProvider.GetResource<Font>("Assets/Defaults/Poppins-Regular.ttf") ?? new Font(new Texture(0, 0, TextureFormat.R8), 32, 0, 0);
+
+	internal Font(Texture atlas, int size, int padding, float distanceFieldScale)
 	{
 		FontAtlas = atlas;
 		Size = size;
+		Padding = padding;
+		DistanceFieldScale = distanceFieldScale;
 	}
 
 	/// <summary> Measures the bounds of text written using this <see cref="Font"/>. </summary>
@@ -50,12 +58,15 @@ public class Font : Resource
 			if (!Glyphs.TryGetValue(character, out FontGlyph glyph))
 				continue;
 
-			if (glyph.Width > 0 && glyph.Height > 0)
+			float inkWidth = glyph.Width - Padding * 2;
+			float inkHeight = glyph.Height - Padding * 2;
+
+			if (inkWidth > 0 && inkHeight > 0)
 			{
-				float left = penX + glyph.BearingX;
-				float top = -glyph.BearingY;
-				float right = left + glyph.Width;
-				float bottom = top + glyph.Height;
+				float left = penX + glyph.BearingX + Padding;
+				float top = -glyph.BearingY + Padding;
+				float right = left + inkWidth;
+				float bottom = top + inkHeight;
 
 				minX = System.MathF.Min(minX, left);
 				minY = System.MathF.Min(minY, top);
