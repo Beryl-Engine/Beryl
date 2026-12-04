@@ -104,7 +104,6 @@ internal sealed class TextureLoader : ResourceLoader<Texture>
 	public override Texture? LoadResource(byte[] data, string? name = null)
 	{
 		var image = ImageResult.FromMemory(data, ColorComponents.RedGreenBlueAlpha);
-
-		return new Texture(image.Width, image.Height, TextureFormat.RGBA8, image.Data, new Sampler());
+		return new Texture(image.Width, image.Height, TextureFormat.RGBA8, image.Data, new Sampler() { Filter = SamplerFilter.Bilinear });
 	}
 }

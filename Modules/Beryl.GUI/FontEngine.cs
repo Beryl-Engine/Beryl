@@ -118,7 +118,7 @@ internal static class FontEngine
 
 		var sampler = new Sampler
 		{
-			Filter = SamplerFilter.Linear,
+			Filter = SamplerFilter.Bilinear,
 			WrapU = TextureWrapMode.Clamp,
 			WrapV = TextureWrapMode.Clamp
 		};

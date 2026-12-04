@@ -52,15 +52,15 @@ internal sealed class Program
 			Button showcaseTab = new()
 			{
 				Rect = new(0, 0, 80, 20),
-				Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 5, ListLayout.CrossAxisAlignment.Center)
+				Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 4, ListLayout.CrossAxisAlignment.Center)
 			};
 
 			showcaseTab.StyleOverrides.Radius = new Corners(4, 4, 0, 0);
 
 			TextureDisplay tabIcon = new()
 			{
-				Rect = new(0, 0, 14, 14),
-				Texture = Application.ResourceProvider.GetResource<Texture>("Assets/Editor/Icons/slideshow.png")
+				Rect = new(0, 0, 16, 16),
+				Texture = Application.ResourceProvider.GetResource<Texture>("Assets/Editor/Icons/magnify.png")
 			};
 
 			Label tabText = new()

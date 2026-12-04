@@ -19,7 +19,7 @@ public enum TextureFormat
 public enum SamplerFilter
 {
 	Nearest,
-	Linear
+	Bilinear
 }
 
 /// <summary>
@@ -36,7 +36,7 @@ public enum TextureWrapMode
 /// </summary>
 public struct Sampler
 {
-	public SamplerFilter Filter { get; set; } = SamplerFilter.Linear;
+	public SamplerFilter Filter { get; set; } = SamplerFilter.Bilinear;
 	public TextureWrapMode WrapU { get; set; } = TextureWrapMode.Repeat;
 	public TextureWrapMode WrapV { get; set; } = TextureWrapMode.Repeat;
 
