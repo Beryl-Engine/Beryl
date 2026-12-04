@@ -17,6 +17,8 @@ public abstract class DockableWindow : Widget
 	/// <summary> Path to the icon to display. </summary>
 	public abstract string IconPath { get; }
 
+	public Widget Content { get; }
+
 	public DockableWindow()
 	{
 		Layout = new ListLayout(ListLayout.ListDirection.Vertical, 0);
@@ -32,32 +34,29 @@ public abstract class DockableWindow : Widget
 
 		TextureDisplay tabIcon = new()
 		{
-			Rect = new(0, 0, 16, 16),
+			Rect = new(0, 0, 15, 15),
 			Texture = Application.ResourceProvider.GetResource<Texture>(IconPath)
 		};
 
-		Label tabText = new()
+		Label tabText = new(Name)
 		{
 			Rect = new(0, 0, 70, 10),
-			Text = Name
 		};
 
 		tab.Children.Add(tabIcon);
 		tab.Children.Add(tabText);
 
-		Widget dockArea = new()
+		Content = new()
 		{
-			Rect = new(0, 0, Rect.Size.X, Rect.Size.Y)
+			Rect = new(0, 0, Rect.Size.X, Rect.Size.Y),
+			Layout = new ListLayout(ListLayout.ListDirection.Vertical, 5f)
 		};
 
-		dockArea.StyleOverrides.Radius = new Corners(0, 4, 4, 4);
-		dockArea.StyleOverrides.BackgroundColor = Color.FromHex("#2b2c2f");
+		Content.StyleOverrides.Padding = new Thickness(7);
+		Content.StyleOverrides.Radius = new Corners(0, 4, 4, 4);
+		Content.StyleOverrides.BackgroundColor = Color.FromHex("#2b2c2f");
 
 		Children.Add(tab);
-		Children.Add(dockArea);
-
-		Initialize(dockArea);
+		Children.Add(Content);
 	}
-
-	public abstract void Initialize(Widget dockArea);
 }

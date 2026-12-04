@@ -13,9 +13,13 @@ internal sealed class ShowcaseWindow : DockableWindow
 	/// <inheritdoc/>
 	public override string IconPath { get; } = "Assets/Editor/Icons/magnify.png";
 
-	/// <inheritdoc/>
-	public override void Initialize(Widget dockArea)
+	public ShowcaseWindow()
 	{
+		Label test = new("Hello, World!")
+		{
+			Rect = new(0, 0, 100, 14)
+		};
 
+		Content.Children.Add(test);
 	}
 }

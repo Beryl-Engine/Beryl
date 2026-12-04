@@ -10,6 +10,9 @@ public class Label : Widget
 {
 	public string Text { get; set; } = string.Empty;
 
+	public Label(string text) => Text = text;
+	public Label() { }
+
 	/// <inheritdoc/>
 	public override void Draw(PaintEngine pEngine)
 	{
