@@ -7,4 +7,5 @@ Button
 {
 	background: #FFF;
 	radius: 5;
+	padding: 4;
 }

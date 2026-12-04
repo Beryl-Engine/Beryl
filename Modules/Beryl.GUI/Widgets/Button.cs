@@ -1,6 +1,8 @@
 // This file is part of the Beryl Game Engine.
 // Licensed under the MIT license. (https://github.com/Beryl-Engine/Beryl/blob/main/LICENSE)
 
+using Beryl.Math;
+
 namespace Beryl.GUI.Widgets;
 
 public class Button : Widget
@@ -19,7 +21,19 @@ public class Button : Widget
 	public override void Draw(PaintEngine pEngine)
 	{
 		base.Draw(pEngine);
-		pEngine.DrawText(Text, Bounds.Position + new Math.Vector2(0, Bounds.Size.Y), Math.Color.Black, Font.Default, 16f);
+
+		if (string.IsNullOrEmpty(Text))
+			return;
+
+		Rect content = Style.Padding.Deflate(Bounds);
+
+		Font font = Font.Default;
+		Rect measured = font.MeasureBounds(Text);
+
+		float scale = Math.Math.Min(content.Size.X / measured.Size.X, content.Size.Y / measured.Size.Y);
+
+		Vector2 position = new(content.Position.X + (content.Size.X - measured.Size.X * scale) * 0.5f - measured.Position.X * scale, content.Position.Y + (content.Size.Y - measured.Size.Y * scale) * 0.5f - measured.Position.Y * scale);
+		pEngine.DrawText(Text, position, Color.Black, font, font.Size * scale);
 	}
 
 	/// <inheritdoc/>

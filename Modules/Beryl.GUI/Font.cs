@@ -3,8 +3,10 @@
 
 using Beryl.Common.Resources;
 using Beryl.Common.Resources.DefaultProvider;
+using Beryl.Math;
 using Beryl.Rendering.Resources;
 using Beryl.RHI.Resources;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace Beryl.GUI;
 
@@ -28,6 +30,47 @@ public class Font : Resource
 	{
 		FontAtlas = atlas;
 		Size = size;
+	}
+
+	/// <summary> Measures the bounds of text written using this <see cref="Font"/>. </summary>
+	public Rect MeasureBounds(string text, float? size = null)
+	{
+		float actualSize = size ?? Size;
+		if (string.IsNullOrEmpty(text) || !float.IsFinite(actualSize) || actualSize <= 0 || Size <= 0 || Glyphs.Count == 0)
+			return default;
+
+		float penX = 0;
+		float minX = float.PositiveInfinity;
+		float minY = float.PositiveInfinity;
+		float maxX = float.NegativeInfinity;
+		float maxY = float.NegativeInfinity;
+
+		foreach (char character in text)
+		{
+			if (!Glyphs.TryGetValue(character, out FontGlyph glyph))
+				continue;
+
+			if (glyph.Width > 0 && glyph.Height > 0)
+			{
+				float left = penX + glyph.BearingX;
+				float top = -glyph.BearingY;
+				float right = left + glyph.Width;
+				float bottom = top + glyph.Height;
+
+				minX = System.MathF.Min(minX, left);
+				minY = System.MathF.Min(minY, top);
+				maxX = System.MathF.Max(maxX, right);
+				maxY = System.MathF.Max(maxY, bottom);
+			}
+
+			penX += glyph.Advance;
+		}
+
+		if (minX > maxX || minY > maxY)
+			return default;
+
+		float scale = actualSize / Size;
+		return new(minX * scale, minY * scale, (maxX - minX) * scale, (maxY - minY) * scale);
 	}
 }
 
