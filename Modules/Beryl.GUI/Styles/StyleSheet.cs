@@ -3,33 +3,36 @@
 
 using Beryl.Common.Resources;
 using Beryl.Common.Resources.DefaultProvider;
-using Beryl.Math;
+using Beryl.Common.Utility;
+using System.Text;
 
 namespace Beryl.GUI.Styles;
 
-public record struct Rule(string Selector, StyleDeclarations Declarations);
+public record struct StyleRule(string Selector, StyleDeclarations Declarations);
 
 public class StyleSheet : Resource
 {
 	/// <summary> Default engine <see cref="StyleSheet"/>. </summary>
 	public static StyleSheet Default { get; internal set; } = null!;
 
-	/// <summary> Every style <see cref="Rule"/> that makes up this <see cref="StyleSheet"/>. </summary>
-	public List<Rule> Rules { get; set; } = new();
+	/// <summary> Every <see cref="StyleRule"/> that makes up this <see cref="StyleSheet"/>. </summary>
+	public List<StyleRule> Rules { get; set; } = new();
 }
 
 [ResourceLoader]
 internal sealed class StyleSheetLoader : ResourceLoader<StyleSheet>
 {
 	/// <inheritdoc/>
-	public override StyleSheet? LoadResource(byte[] data, string? name = null) => new()
+	public override StyleSheet? LoadResource(byte[] data, string? name = null)
 	{
-		Rules = new()
+		try
 		{
-			new Rule("Widget", new StyleDeclarations()
-			{
-				Background = Color.White
-			})
+			return new StyleSheet() { Rules = StyleSheetParser.Parse(Encoding.UTF8.GetString(data)) };
 		}
-	};
+		catch (FormatException ex)
+		{
+			BerylConsole.Exception(ex);
+			return new();
+		}
+	}
 }
