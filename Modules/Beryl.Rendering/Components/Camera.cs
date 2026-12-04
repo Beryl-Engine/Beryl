@@ -10,7 +10,7 @@ namespace Beryl.Rendering.Components;
 public class Camera : Component
 {
 	/// <summary> The field of view. </summary>
-	public float FOV { get; set; } = Math.Math.PI / 3f;
+	public float FOV { get; set; } = Mathematics.PI / 3f;
 
 	/// <summary> The aspect ratio. </summary>
 	public float AspectRatio { get; set; } = 16f / 9f;
@@ -39,7 +39,7 @@ public class Camera : Component
 	{
 		get
 		{
-			float f = 1f / Math.Math.Tan(FOV / 2f);
+			float f = 1f / Mathematics.Tan(FOV / 2f);
 			float zRange = ZFar - ZNear;
 
 			return new Matrix4x4(

@@ -37,13 +37,13 @@ public class ListLayout : Layout
 
 			if (Direction == ListDirection.Vertical)
 			{
-				desired.X = Math.Math.Max(desired.X, child.DesiredSize.X);
+				desired.X = Mathematics.Max(desired.X, child.DesiredSize.X);
 				desired.Y += child.DesiredSize.Y;
 			}
 			else
 			{
 				desired.X += child.DesiredSize.X;
-				desired.Y = Math.Math.Max(desired.Y, child.DesiredSize.Y);
+				desired.Y = Mathematics.Max(desired.Y, child.DesiredSize.Y);
 			}
 		}
 

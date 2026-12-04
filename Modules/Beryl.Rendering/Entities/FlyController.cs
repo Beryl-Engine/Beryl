@@ -66,7 +66,7 @@ public class FlyController : Entity
 		yaw += delta.X * Sensitivity;
 		pitch += delta.Y * Sensitivity;
 
-		pitch = Math.Math.Clamp(pitch, -1.55f, 1.55f);
+		pitch = Mathematics.Clamp(pitch, -1.55f, 1.55f);
 
 		var yawRot = Quaternion.CreateFromAxisAngle(Vector3.Up, yaw);
 

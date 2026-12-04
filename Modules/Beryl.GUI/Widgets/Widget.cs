@@ -85,24 +85,24 @@ public class Widget
 	/// <summary> Computes the desired size. </summary>
 	public void Measure(Vector2 availableSize)
 	{
-		Vector2 inner = new(Math.Math.Max(0, availableSize.X - Style.Padding.Size.X), Math.Math.Max(0, availableSize.Y - Style.Padding.Size.Y));
+		Vector2 inner = new(Mathematics.Max(0, availableSize.X - Style.Padding.Size.X), Mathematics.Max(0, availableSize.Y - Style.Padding.Size.Y));
 		Vector2 content = MeasureContent(inner);
 
 		if (Layout != null)
 		{
 			var layoutSize = Layout.Measure(inner);
-			content = new(Math.Math.Max(content.X, layoutSize.X), Math.Math.Max(content.Y, layoutSize.Y));
+			content = new(Mathematics.Max(content.X, layoutSize.X), Mathematics.Max(content.Y, layoutSize.Y));
 		}
 		else
 		{
 			foreach (var child in Children)
 			{
 				child.Measure(inner);
-				content = new(Math.Math.Max(content.X, child.Rect.Position.X + child.DesiredSize.X), Math.Math.Max(content.Y, child.Rect.Position.Y + child.DesiredSize.Y));
+				content = new(Mathematics.Max(content.X, child.Rect.Position.X + child.DesiredSize.X), Mathematics.Max(content.Y, child.Rect.Position.Y + child.DesiredSize.Y));
 			}
 		}
 
-		DesiredSize = Constrain(new(Math.Math.Max(Math.Math.Max(PreferredSize.X, Rect.Size.X), content.X + Style.Padding.Size.X), Math.Math.Max(Math.Math.Max(PreferredSize.Y, Rect.Size.Y), content.Y + Style.Padding.Size.Y)));
+		DesiredSize = Constrain(new(Mathematics.Max(Mathematics.Max(PreferredSize.X, Rect.Size.X), content.X + Style.Padding.Size.X), Mathematics.Max(Mathematics.Max(PreferredSize.Y, Rect.Size.Y), content.Y + Style.Padding.Size.Y)));
 	}
 
 	protected virtual Vector2 MeasureContent(Vector2 availableSize) => Vector2.Zero;

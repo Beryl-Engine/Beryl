@@ -11,5 +11,5 @@ public readonly record struct Thickness(float Left, float Top, float Right, floa
 	public Thickness(float horizontal, float vertical) : this(horizontal, vertical, horizontal, vertical) { }
 
 	internal Vector2 Size => new(Left + Right, Top + Bottom);
-	internal Rect Deflate(Rect rect) => new(rect.Position.X + Left, rect.Position.Y + Top, Math.Math.Max(0, rect.Size.X - Left - Right), Math.Math.Max(0, rect.Size.Y - Top - Bottom));
+	internal Rect Deflate(Rect rect) => new(rect.Position.X + Left, rect.Position.Y + Top, Mathematics.Max(0, rect.Size.X - Left - Right), Mathematics.Max(0, rect.Size.Y - Top - Bottom));
 }

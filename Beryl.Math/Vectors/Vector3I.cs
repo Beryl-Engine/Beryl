@@ -18,7 +18,7 @@ public struct Vector3I : IEquatable<Vector3I>
 	public int Z { get; set; }
 
 	/// <summary> The length of the <see cref="Vector3I"/> as a float. </summary>
-	public float Length => Math.ISqrt(X * X + Y * Y + Z * Z);
+	public float Length => Mathematics.ISqrt(X * X + Y * Y + Z * Z);
 
 	/// <summary> Creates a new instance of <see cref="Vector3I"/> with the specified components. </summary>
 	public Vector3I(int x, int y, int z)

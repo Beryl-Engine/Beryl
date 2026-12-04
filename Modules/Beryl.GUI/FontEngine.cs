@@ -1,6 +1,7 @@
 // This file is part of the Beryl Game Engine.
 // Licensed under the MIT license. (https://github.com/Beryl-Engine/Beryl/blob/main/LICENSE)
 
+using Beryl.Math;
 using Beryl.Rendering.Resources;
 using StbTrueTypeNext;
 
@@ -160,7 +161,7 @@ internal static class FontEngine
 			));
 
 			cursorX += width + Padding;
-			rowHeight = Math.Math.Max(rowHeight, height);
+			rowHeight = Mathematics.Max(rowHeight, height);
 		}
 
 		Texture atlas = new(AtlasWidth, AtlasHeight, RHI.Resources.TextureFormat.R8, pixels);

@@ -118,7 +118,7 @@ public class OpenALSource : IAudioSource
 	public void Update(Vector3 position)
 	{
 		al.SetSourceProperty(source, SourceVector3.Position, position.X, position.Y, position.Z);
-		float gainHF = 1.0f - Math.Math.Min(1.0f, Math.Math.Max(0f, Obstruction));
+		float gainHF = 1.0f - Mathematics.Min(1.0f, Mathematics.Max(0f, Obstruction));
 
 		efx.SetFilterProperty(filter, FilterFloat.LowpassGain, 1.0f);
 		efx.SetFilterProperty(filter, FilterFloat.LowpassGainHF, gainHF);
@@ -129,9 +129,7 @@ public class OpenALSource : IAudioSource
 	public void SetClip(AudioClip clip)
 	{
 		uint buffer = al.GenBuffer();
-		var format = clip.Channels == 1
-			? clip.BitsPerSample == 8 ? BufferFormat.Mono8 : BufferFormat.Mono16
-			: clip.BitsPerSample == 8 ? BufferFormat.Stereo8 : BufferFormat.Stereo16;
+		var format = clip.Channels == 1 ? clip.BitsPerSample == 8 ? BufferFormat.Mono8 : BufferFormat.Mono16 : clip.BitsPerSample == 8 ? BufferFormat.Stereo8 : BufferFormat.Stereo16;
 
 		al.BufferData(buffer, format, clip.Data, clip.SampleRate);
 		al.SetSourceProperty(source, SourceInteger.Buffer, buffer);

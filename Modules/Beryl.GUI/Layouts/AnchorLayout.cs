@@ -29,7 +29,7 @@ public class AnchorLayout : Layout
 		foreach (var child in Widgets)
 		{
 			child.Measure(availableSize);
-			desired = new(Math.Math.Max(desired.X, child.DesiredSize.X), Math.Math.Max(desired.Y, child.DesiredSize.Y));
+			desired = new(Mathematics.Max(desired.X, child.DesiredSize.X), Mathematics.Max(desired.Y, child.DesiredSize.Y));
 		}
 
 		return desired;

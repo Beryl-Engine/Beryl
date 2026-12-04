@@ -12,7 +12,7 @@ namespace Beryl.Math;
 /// <remarks>
 /// This is a generic math implementation.
 /// </remarks>
-public static class Math
+public static class Mathematics
 {
 	/// <summary> The ratio of a circle's circumference to its diameter. </summary>
 	public static float PI => 3.14159265f;
