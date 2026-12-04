@@ -19,7 +19,7 @@ public class GUIModule : BaseModule
 
 	/// <summary> The root widget. </summary>
 	/// <remarks> This is invisible and fills the entire viewport. </remarks>
-	public Widget RootWidget { get; set; } = new() { Layout = new AnchorLayout(AnchorLayout.AnchorPoint.Center), StyleSheet = StyleSheet.Default };
+	public Widget RootWidget { get; set; } = new() { Layout = new AnchorLayout(AnchorLayout.AnchorPoint.Center) };
 
 	/// <summary> User scale applied in addition to the window's DPI scaling. </summary>
 	public float UIScale { get; set; } = 1;
@@ -38,6 +38,9 @@ public class GUIModule : BaseModule
 	/// <inheritdoc/>
 	public override void Initialize()
 	{
+		StyleSheet.Default = Application.ResourceProvider.GetResource<StyleSheet>("Assets/Defaults/DefaultStyle.bss") ?? new();
+
+		RootWidget.StyleSheet = StyleSheet.Default;
 		RootWidget.StyleOverrides.Background = Color.Transparent;
 
 		Application.OnUpdate += Update;
