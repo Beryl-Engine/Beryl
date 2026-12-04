@@ -10,5 +10,5 @@ Button
 	background-color: #2b2c2f;
 	color: #FFF;
 	radius: 5;
-	padding: 8;
+	padding: 6;
 }

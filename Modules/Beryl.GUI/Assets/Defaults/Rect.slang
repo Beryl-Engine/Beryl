@@ -26,8 +26,8 @@ SHADER_PARAMETERS(
 	[DefaultFloat2(1, 1)]
     float2 RectSize;
 
-	[DefaultFloat(0)]
-    float CornerRadius;
+	[DefaultFloat4(0, 0, 0, 0)]
+    float4 CornerRadii;
 
 	[DefaultFloat2(1, 1)]
     float2 ViewportSize;
@@ -55,8 +55,10 @@ VertexOutput Vertex(VertexInput i)
 float4 Fragment(VertexOutput i) : SV_Target
 {
     float2 size = Parameters.RectSize / Parameters.CoordinateScale;
-    float radius = clamp(Parameters.CornerRadius, 0.0, min(size.x, size.y) * 0.5);
+    float maxRadius = min(size.x, size.y) * 0.5;
+    float4 radii = clamp(Parameters.CornerRadii, float4(0.0), float4(maxRadius));
     float2 p = (i.UV - 0.5) * size;
+    float radius = p.x < 0.0 ? (p.y < 0.0 ? radii.x : radii.w) : (p.y < 0.0 ? radii.y : radii.z);
     float2 q = abs(p) - size * 0.5 + radius;
     float distance = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
     float coverage = saturate(0.5 - distance / max(fwidth(distance), 0.0001));

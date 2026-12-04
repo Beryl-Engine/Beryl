@@ -87,7 +87,7 @@ internal static class StyleSheetParser
 					d.Color = ParseColor(value);
 					break;
 				case "radius":
-					d.Radius = ParseFloat(value);
+					d.Radius = ParseCorners(value);
 					break;
 				case "padding":
 					d.Padding = ParseThickness(value);
@@ -115,9 +115,22 @@ internal static class StyleSheetParser
 
 	private static Color ParseColor(string value) => Color.FromHex(value);
 
+	private static Corners ParseCorners(string value)
+	{
+		float[] parts = ParseValues(value);
+
+		return parts.Length switch
+		{
+			1 => new Corners(parts[0]),
+			2 => new Corners(parts[0], parts[1]),
+			4 => new Corners(parts[0], parts[1], parts[2], parts[3]),
+			_ => throw new FormatException("Radius takes 1, 2 or 4 values.")
+		};
+	}
+
 	private static Thickness ParseThickness(string value)
 	{
-		float[] parts = value.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(ParseFloat).ToArray();
+		float[] parts = ParseValues(value);
 
 		return parts.Length switch
 		{
@@ -127,6 +140,8 @@ internal static class StyleSheetParser
 			_ => throw new FormatException("Padding takes 1, 2 or 4 values.")
 		};
 	}
+
+	private static float[] ParseValues(string value) => value.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(ParseFloat).ToArray();
 
 	private static string StripComments(string s)
 	{

@@ -51,14 +51,19 @@ internal sealed class Program
 
 			Button showcaseTab = new()
 			{
-				Rect = new(0, 0, 80, 30),
+				Rect = new(0, 0, 80, 20),
 				Text = "Showcase"
 			};
+
+			showcaseTab.StyleOverrides.Radius = new Corners(4, 4, 0, 0);
 
 			Widget showcaseDock = new()
 			{
 				Rect = new(0, 0, dockableArea.Rect.Size.X, dockableArea.Rect.Size.Y),
 			};
+
+
+			showcaseDock.StyleOverrides.Radius = new Corners(0, 4, 4, 4);
 
 			showcaseDock.StyleOverrides.BackgroundColor = Color.FromHex("#2b2c2f");
 

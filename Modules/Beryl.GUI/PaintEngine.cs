@@ -4,6 +4,7 @@
 using System.Collections.Immutable;
 
 using Beryl.Common;
+using Beryl.GUI.Layouts;
 using Beryl.Math;
 using Beryl.Rendering;
 using Beryl.Rendering.Resources;
@@ -24,15 +25,23 @@ public class PaintEngine
 	private Shader? textShader;
 
 	/// <summary> Queues the given <see cref="Rect"/> to be drawn with the specified <see cref="Color"/>. </summary>
-	public void DrawRect(Rect rect, Color color) => DrawRoundedRect(rect, color, 0);
+	public void DrawRect(Rect rect, Color color) => DrawRoundedRect(rect, color, new Corners(0));
 
 	/// <summary> Queues the given <see cref="Rect"/> to be drawn with rounded edges and with the specified <see cref="Color"/>. </summary>
-	public void DrawRoundedRect(Rect rect, Color color, float radius)
+	public void DrawRoundedRect(Rect rect, Color color, float radius) => DrawRoundedRect(rect, color, new Corners(radius));
+
+	/// <summary> Queues the given <see cref="Rect"/> to be drawn with rounded edges and with the specified <see cref="Color"/>. </summary>
+	public void DrawRoundedRect(Rect rect, Color color, Corners radius)
 	{
 		if (rect.Size.X <= 0 || rect.Size.Y <= 0 || color.A <= 0)
 			return;
 
-		radius = System.Math.Clamp(radius, 0, System.MathF.Min(rect.Size.X, rect.Size.Y) * 0.5f);
+		float max = System.MathF.Min(rect.Size.X, rect.Size.Y) * 0.5f;
+		radius = new(
+			System.Math.Clamp(radius.TopLeft, 0, max),
+			System.Math.Clamp(radius.TopRight, 0, max),
+			System.Math.Clamp(radius.BottomRight, 0, max),
+			System.Math.Clamp(radius.BottomLeft, 0, max));
 
 		var viewport = Application.Window.InternalWindow.FramebufferSize;
 		if (viewport.X <= 0 || viewport.Y <= 0)
@@ -47,7 +56,7 @@ public class PaintEngine
 		material.SetProperty("Color", new ShaderValue.Vector(color.R, color.G, color.B, color.A));
 		material.SetProperty("RectPosition", new ShaderValue.Vector(rect.Position.X * CoordinateScale.X, rect.Position.Y * CoordinateScale.Y));
 		material.SetProperty("RectSize", new ShaderValue.Vector(rect.Size.X * CoordinateScale.X, rect.Size.Y * CoordinateScale.Y));
-		material.SetProperty("CornerRadius", new ShaderValue.Float(radius));
+		material.SetProperty("CornerRadii", new ShaderValue.Vector(radius.TopLeft, radius.TopRight, radius.BottomRight, radius.BottomLeft));
 		material.SetProperty("ViewportSize", new ShaderValue.Vector(viewport.X, viewport.Y));
 		material.SetProperty("CoordinateScale", new ShaderValue.Vector(CoordinateScale.X, CoordinateScale.Y));
 

@@ -14,8 +14,8 @@ public class StyleDeclarations
 	/// <summary> The <see cref="Color"/> to draw text with. </summary>
 	public Color? Color { get; set; }
 
-	/// <summary> Background corner radius. </summary>
-	public float? Radius { get; set; }
+	/// <summary> Background corner radii. </summary>
+	public Corners? Radius { get; set; }
 
 	public Thickness? Padding { get; set; }
 
