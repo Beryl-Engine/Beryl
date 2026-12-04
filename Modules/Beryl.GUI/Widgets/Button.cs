@@ -1,6 +1,7 @@
 // This file is part of the Beryl Game Engine.
 // Licensed under the MIT license. (https://github.com/Beryl-Engine/Beryl/blob/main/LICENSE)
 
+using Beryl.GUI.Styles;
 using Beryl.Math;
 
 namespace Beryl.GUI.Widgets;
@@ -32,8 +33,17 @@ public class Button : Widget
 
 		float scale = Mathematics.Min(content.Size.X / measured.Size.X, content.Size.Y / measured.Size.Y);
 
-		Vector2 position = new(content.Position.X + (content.Size.X - measured.Size.X * scale) * 0.5f - measured.Position.X * scale, content.Position.Y + (content.Size.Y - measured.Size.Y * scale) * 0.5f - measured.Position.Y * scale);
-		pEngine.DrawText(Text, position, Style.Color, font, font.Size * scale);
+		float x = Style.TextAlign switch
+		{
+			TextAlign.Left => content.Position.X - measured.Position.X * scale,
+			TextAlign.Right => content.Position.X + content.Size.X - measured.Size.X * scale - measured.Position.X * scale,
+			TextAlign.Center => content.Position.X + (content.Size.X - measured.Size.X * scale) * 0.5f - measured.Position.X * scale,
+			_ => content.Position.X
+		};
+
+		float y = content.Position.Y + (content.Size.Y - measured.Size.Y * scale) * 0.5f - measured.Position.Y * scale;
+
+		pEngine.DrawText(Text, new Vector2(x, y), Style.Color, font, font.Size * scale);
 	}
 
 	/// <inheritdoc/>

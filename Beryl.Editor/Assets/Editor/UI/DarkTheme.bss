@@ -11,4 +11,11 @@ Button
 	color: #FFF;
 	radius: 5;
 	padding: 6;
+	text-align: center;
+}
+
+Label
+{
+	color: #FFF;
+	text-align: left;
 }

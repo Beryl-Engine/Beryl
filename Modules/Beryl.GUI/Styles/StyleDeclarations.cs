@@ -6,6 +6,13 @@ using Beryl.Math;
 
 namespace Beryl.GUI.Styles;
 
+public enum TextAlign
+{
+	Left,
+	Right,
+	Center
+}
+
 public class StyleDeclarations
 {
 	/// <summary> The <see cref="Color"/> to draw the background with. </summary>
@@ -19,11 +26,14 @@ public class StyleDeclarations
 
 	public Thickness? Padding { get; set; }
 
+	public TextAlign? TextAlign { get; set; }
+
 	public StyleDeclarations Over(StyleDeclarations weaker) => new()
 	{
 		BackgroundColor = BackgroundColor ?? weaker.BackgroundColor,
 		Color = Color ?? weaker.Color,
 		Radius = Radius ?? weaker.Radius,
 		Padding = Padding ?? weaker.Padding,
+		TextAlign = TextAlign ?? weaker.TextAlign
 	};
 }

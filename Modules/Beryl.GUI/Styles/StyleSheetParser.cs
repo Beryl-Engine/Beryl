@@ -92,6 +92,9 @@ internal static class StyleSheetParser
 				case "padding":
 					d.Padding = ParseThickness(value);
 					break;
+				case "text-align":
+					d.TextAlign = ParseEnum<TextAlign>(value);
+					break;
 				default:
 					throw new FormatException($"Unknown property '{prop}'.");
 			}
@@ -114,6 +117,8 @@ internal static class StyleSheetParser
 	}
 
 	private static Color ParseColor(string value) => Color.FromHex(value);
+
+	private static T ParseEnum<T>(string value) where T : Enum => (T)Enum.Parse(typeof(T), value, true);
 
 	private static Corners ParseCorners(string value)
 	{
