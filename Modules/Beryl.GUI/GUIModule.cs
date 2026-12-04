@@ -50,13 +50,6 @@ public class GUIModule : BaseModule
 		RootWidget.StyleOverrides.Background = Color.Transparent;
 
 		Application.OnUpdate += Update;
-
-		Widget widget = new()
-		{
-			Rect = new(0, 0, 6, 6),
-		};
-
-		RootWidget.Children.Add(widget);
 	}
 
 	/// <inheritdoc/>

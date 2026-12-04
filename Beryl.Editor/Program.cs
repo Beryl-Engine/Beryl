@@ -4,6 +4,7 @@
 using Beryl.Audio;
 using Beryl.Common;
 using Beryl.GUI;
+using Beryl.GUI.Layouts;
 using Beryl.GUI.Widgets;
 using Beryl.Input;
 using Beryl.Math;
@@ -41,12 +42,21 @@ internal sealed class Program
 
 			cube.RigidBody.Colliders.Add(new BoxCollider(1, 1, 1));
 
-			Button button = new()
+			Button exitButton = new()
 			{
 				Rect = new(0, 0, 30, 30)
 			};
 
-			ModuleManager.GetModule<GUIModule>()?.RootWidget.Children.Add(button);
+			exitButton.Pressed += Application.Window.Close;
+
+			var gui = ModuleManager.GetModule<GUIModule>();
+			if (gui != null)
+			{
+				// hack
+				gui.RootWidget.Layout = new AnchorLayout(AnchorLayout.AnchorPoint.TopRight);
+				gui.RootWidget.Children.Add(exitButton);
+			}
+
 			ModuleManager.GetModule<SceneModule>()?.CurrentScene.StartAll();
 		};
 

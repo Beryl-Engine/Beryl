@@ -50,4 +50,7 @@ public class Window
 
 	/// <summary> Starts the window loop. </summary>
 	public void Run() => InternalWindow.Run();
+
+	/// <summary> Shuts the window down. </summary>
+	public void Close() => InternalWindow.Close();
 }

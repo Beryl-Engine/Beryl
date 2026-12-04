@@ -43,7 +43,7 @@ public static class Application
 
 		ResourceProvider = resourceProvider;
 
-		projectInfo ??= ResourceProvider.GetResource<ProjectInfo>("ProjectInfo.beryl");
+		projectInfo ??= ResourceProvider.GetResource<ProjectInfo>($"{nameof(ProjectInfo)}.beryl");
 		if (projectInfo == null)
 		{
 			BerylConsole.Warning($"No {nameof(ProjectInfo)} passed to {nameof(Application)}.{nameof(Initialize)} and can't find '{nameof(ProjectInfo)}.beryl' in project root, using defaults.");
