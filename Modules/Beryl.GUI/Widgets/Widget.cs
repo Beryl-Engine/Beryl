@@ -159,7 +159,12 @@ public class Widget
 		{
 			foreach (var rule in sheet.Rules)
 			{
-				if (rule.Selector == this.GetType().Name)
+				Type? selectorType = GetType().Assembly.GetType($"{GetType().Namespace}.{rule.Selector}");
+
+				if (selectorType == null)
+					selectorType = Type.GetType(rule.Selector);
+
+				if (selectorType != null && selectorType.IsAssignableFrom(GetType()))
 					merged = rule.Declarations.Over(merged);
 			}
 		}
