@@ -14,7 +14,7 @@ using System.Runtime.Intrinsics.X86;
 /// Represents a four-dimensional matrix.
 /// </summary>
 /// <remarks>
-/// This is an SIMD supporting type.
+/// This type utilizes SIMD.
 /// </remarks>
 public struct Matrix4x4 : IEquatable<Matrix4x4>
 {

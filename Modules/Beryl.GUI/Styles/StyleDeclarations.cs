@@ -1,0 +1,25 @@
+// This file is part of the Beryl Game Engine.
+// Licensed under the MIT license. (https://github.com/Beryl-Engine/Beryl/blob/main/LICENSE)
+
+using Beryl.GUI.Layouts;
+using Beryl.Math;
+
+namespace Beryl.GUI.Styles;
+
+public class StyleDeclarations
+{
+	/// <summary> The <see cref="Color"/> to draw the background with. </summary>
+	public Color? Background { get; set; }
+
+	/// <summary> Background corner radius. </summary>
+	public float? Radius { get; set; }
+
+	public Thickness? Padding { get; set; }
+
+	public StyleDeclarations Over(StyleDeclarations weaker) => new()
+	{
+		Background = Background ?? weaker.Background,
+		Radius = Radius ?? weaker.Radius,
+		Padding = Padding ?? weaker.Padding,
+	};
+}

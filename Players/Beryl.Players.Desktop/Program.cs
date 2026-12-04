@@ -34,13 +34,6 @@ internal sealed class Program
 
 			FlyController flyController = new();
 
-			Mesh? sponza = Application.ResourceProvider.GetResource<Mesh>("Assets/Sponza.glb");
-			if (sponza != null)
-			{
-				Prop sponzaProp = new() { PhysicsMode = PropPhysicsMode.Static };
-				sponzaProp.Renderer.Mesh = sponza;
-			}
-
 			Prop cube = new() { PhysicsMode = PropPhysicsMode.Static };
 			cube.Transform.Position = new Vector3(0, 1f, 0);
 			cube.Renderer.Mesh = Mesh.Cube;

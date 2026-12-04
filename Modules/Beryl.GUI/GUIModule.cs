@@ -3,6 +3,7 @@
 
 using Beryl.Common;
 using Beryl.GUI.Layouts;
+using Beryl.GUI.Styles;
 using Beryl.GUI.Widgets;
 using Beryl.Math;
 
@@ -18,7 +19,7 @@ public class GUIModule : BaseModule
 
 	/// <summary> The root widget. </summary>
 	/// <remarks> This is invisible and fills the entire viewport. </remarks>
-	public Widget RootWidget { get; set; } = new() { BackgroundColor = Color.Transparent, Layout = new AnchorLayout(AnchorLayout.AnchorPoint.Center) };
+	public Widget RootWidget { get; set; } = new() { Layout = new AnchorLayout(AnchorLayout.AnchorPoint.Center), StyleSheet = StyleSheet.Default };
 
 	/// <summary> User scale applied in addition to the window's DPI scaling. </summary>
 	public float UIScale { get; set; } = 1;
@@ -29,6 +30,7 @@ public class GUIModule : BaseModule
 		if (!float.IsFinite(logicalViewport.X) || !float.IsFinite(logicalViewport.Y) || logicalViewport.X < 0 || logicalViewport.Y < 0)
 			throw new ArgumentOutOfRangeException(nameof(logicalViewport));
 
+		RootWidget.ResolveStyleTree(new());
 		RootWidget.Measure(logicalViewport);
 		RootWidget.Arrange(new(0, 0, logicalViewport.X, logicalViewport.Y));
 	}
@@ -36,11 +38,12 @@ public class GUIModule : BaseModule
 	/// <inheritdoc/>
 	public override void Initialize()
 	{
+		RootWidget.StyleOverrides.Background = Color.Transparent;
+
 		Application.OnUpdate += Update;
 		Widget widget = new()
 		{
 			Rect = new(0, 0, 6, 6),
-			CornerRadius = 5,
 		};
 
 		RootWidget.Children.Add(widget);

@@ -2,6 +2,7 @@
 // Licensed under the MIT license. (https://github.com/Beryl-Engine/Beryl/blob/main/LICENSE)
 
 using Beryl.GUI.Layouts;
+using Beryl.GUI.Styles;
 using Beryl.Math;
 
 namespace Beryl.GUI.Widgets;
@@ -17,16 +18,18 @@ public class Widget
 	/// <summary> Requested local bounds in logical units. </summary>
 	public Rect Rect { get; set; }
 
-	/// <summary> The <see cref="Color"/> to draw the background with. </summary>
-	public Color BackgroundColor { get; set; } = Color.White;
-
-	/// <summary> Background corner radius. </summary>
-	public float CornerRadius { get; set; }
-
 	/// <summary> The bounds produced by the <see cref="Layout"/>. </summary>
 	public Rect Bounds { get; private set; }
 
-	public Thickness Padding { get; set; }
+	/// <summary> The <see cref="Styles.StyleSheet"/> override for this <see cref="Widget"/> and it's children. </summary>
+	public StyleSheet? StyleSheet { get; set; }
+
+	/// <summary> Per-instance style overrides. </summary>
+	public StyleDeclarations StyleOverrides { get; } = new();
+
+	/// <summary> The final cascaded styling for this <see cref="Widget"/>. </summary>
+	protected ComputedStyle Style { get; private set; } = ComputedStyle.Default;
+
 	public Vector2 MinimumSize { get; set; }
 	public Vector2 PreferredSize { get; set; }
 	public Vector2 MaximumSize { get; set; } = new(float.PositiveInfinity, float.PositiveInfinity);
@@ -53,12 +56,12 @@ public class Widget
 	public virtual void Update() { }
 
 	/// <summary> Called when the <see cref="Widget"/> requests a draw. </summary>
-	public virtual void Draw(PaintEngine pEngine) => pEngine.DrawRoundedRect(Bounds, BackgroundColor, CornerRadius);
+	public virtual void Draw(PaintEngine pEngine) => pEngine.DrawRoundedRect(Bounds, Style.Background, Style.Radius);
 
 	/// <summary> Computes the desired size. </summary>
 	public void Measure(Vector2 availableSize)
 	{
-		Vector2 inner = new(Math.Math.Max(0, availableSize.X - Padding.Size.X), Math.Math.Max(0, availableSize.Y - Padding.Size.Y));
+		Vector2 inner = new(Math.Math.Max(0, availableSize.X - Style.Padding.Size.X), Math.Math.Max(0, availableSize.Y - Style.Padding.Size.Y));
 		Vector2 content = MeasureContent(inner);
 
 		if (Layout != null)
@@ -75,7 +78,7 @@ public class Widget
 			}
 		}
 
-		DesiredSize = Constrain(new(Math.Math.Max(Math.Math.Max(PreferredSize.X, Rect.Size.X), content.X + Padding.Size.X), Math.Math.Max(Math.Math.Max(PreferredSize.Y, Rect.Size.Y), content.Y + Padding.Size.Y)));
+		DesiredSize = Constrain(new(Math.Math.Max(Math.Math.Max(PreferredSize.X, Rect.Size.X), content.X + Style.Padding.Size.X), Math.Math.Max(Math.Math.Max(PreferredSize.Y, Rect.Size.Y), content.Y + Style.Padding.Size.Y)));
 	}
 
 	protected virtual Vector2 MeasureContent(Vector2 availableSize) => Vector2.Zero;
@@ -84,7 +87,7 @@ public class Widget
 	public void Arrange(Rect bounds)
 	{
 		Bounds = bounds;
-		Rect content = Padding.Deflate(bounds);
+		Rect content = Style.Padding.Deflate(bounds);
 
 		if (Layout != null)
 		{
@@ -120,5 +123,31 @@ public class Widget
 		Draw(engine);
 		foreach (var child in Children)
 			child.DrawTree(engine);
+	}
+
+	internal void ResolveStyleTree(List<StyleSheet> sheets)
+	{
+		if (StyleSheet != null)
+			sheets.Add(StyleSheet);
+
+		var merged = new StyleDeclarations();
+		foreach (var sheet in sheets)
+		{
+			foreach (var rule in sheet.Rules)
+			{
+				if (rule.Selector == this.GetType().Name)
+					merged = rule.Declarations.Over(merged);
+			}
+		}
+
+		merged = StyleOverrides.Over(merged);
+
+		Style = ComputedStyle.From(merged);
+
+		foreach (var child in Children)
+			child.ResolveStyleTree(sheets);
+
+		if (StyleSheet != null)
+			sheets.RemoveAt(sheets.Count - 1);
 	}
 }
