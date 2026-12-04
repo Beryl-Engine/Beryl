@@ -16,6 +16,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="StbTrueTypeNext" Version="1.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Update="Assets\Defaults\DefaultStyle.bss">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

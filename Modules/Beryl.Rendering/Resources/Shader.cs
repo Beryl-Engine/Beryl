@@ -204,13 +204,15 @@ public class Shader : Resource
 					uint size = (uint)elementType.ElementTypeLayout.GetSize(SlangParameterCategory.Uniform);
 
 					if (size > 0)
+					{
 						resources.Add(new ShaderResource(
-						resource.Name,
-						ResourceKind.UniformBuffer,
-						(uint)resource.GetOffset(SlangParameterCategory.DescriptorTableSlot),
-						(uint)resource.GetOffset(SlangParameterCategory.SubElementRegisterSpace),
-						parameters,
-						size));
+							resource.Name,
+							ResourceKind.UniformBuffer,
+							(uint)resource.GetOffset(SlangParameterCategory.DescriptorTableSlot),
+							(uint)resource.GetOffset(SlangParameterCategory.SubElementRegisterSpace),
+							parameters,
+							size));
+					}
 				}
 
 				Resources = resources.OrderBy(r => r.Set).ThenBy(r => r.Binding).ToImmutableArray();
