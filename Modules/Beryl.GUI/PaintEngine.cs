@@ -17,6 +17,7 @@ namespace Beryl.GUI;
 public class PaintEngine
 {
 	private Shader? rectShader;
+	private Shader? textureShader;
 
 	/// <summary> Framebuffer pixels per logical unit. </summary>
 	public Vector2 CoordinateScale { get; set; } = Vector2.One;
@@ -46,6 +47,33 @@ public class PaintEngine
 		material.SetProperty("RectPosition", new ShaderValue.Vector(rect.Position.X * CoordinateScale.X, rect.Position.Y * CoordinateScale.Y));
 		material.SetProperty("RectSize", new ShaderValue.Vector(rect.Size.X * CoordinateScale.X, rect.Size.Y * CoordinateScale.Y));
 		material.SetProperty("CornerRadius", new ShaderValue.Float(radius));
+		material.SetProperty("ViewportSize", new ShaderValue.Vector(viewport.X, viewport.Y));
+		material.SetProperty("CoordinateScale", new ShaderValue.Vector(CoordinateScale.X, CoordinateScale.Y));
+
+		rendering.QueueObject(new RectRenderable(material), Matrix4x4.Identity);
+	}
+
+	/// <summary> Queues the given <see cref="Texture"/> to be drawn within the specified <see cref="Rect"/>. </summary>
+	public void DrawTexture(Rect rect, Texture texture)
+	{
+		ArgumentNullException.ThrowIfNull(texture);
+
+		if (rect.Size.X <= 0 || rect.Size.Y <= 0)
+			return;
+
+		var viewport = Application.Window.InternalWindow.FramebufferSize;
+		if (viewport.X <= 0 || viewport.Y <= 0)
+			return;
+
+		var rendering = ModuleManager.GetModule<RenderingModule>();
+		textureShader ??= Application.ResourceProvider.GetResource<Shader>("Assets/Defaults/Texture.slang");
+		if (textureShader == null || rendering == null)
+			return;
+
+		Material material = new(textureShader);
+		material.SetProperty("Image", texture);
+		material.SetProperty("RectPosition", new ShaderValue.Vector(rect.Position.X * CoordinateScale.X, rect.Position.Y * CoordinateScale.Y));
+		material.SetProperty("RectSize", new ShaderValue.Vector(rect.Size.X * CoordinateScale.X, rect.Size.Y * CoordinateScale.Y));
 		material.SetProperty("ViewportSize", new ShaderValue.Vector(viewport.X, viewport.Y));
 		material.SetProperty("CoordinateScale", new ShaderValue.Vector(CoordinateScale.X, CoordinateScale.Y));
 
