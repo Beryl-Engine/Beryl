@@ -41,6 +41,10 @@ public sealed class Mouse : IInputDevice
 
 	/// <summary> The change in mouse position since the last update. </summary>
 	public Vector2 MouseDelta { get; private set; }
+
+	/// <summary> The current mouse position. </summary>
+	public Vector2 MousePosition => InternalMouse.Position;
+
 	private Vector2 lastMousePosition;
 
 	public Mouse(IMouse mouse) => InternalMouse = mouse;

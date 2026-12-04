@@ -2,3 +2,9 @@ Widget
 {
 	background: #FFF;
 }
+
+Button
+{
+	background: #FFF;
+	radius: 5;
+}

@@ -2,6 +2,7 @@
 // Licensed under the MIT license. (https://github.com/Beryl-Engine/Beryl/blob/main/LICENSE)
 
 using Beryl.Common;
+using Beryl.GUI.Input;
 using Beryl.GUI.Layouts;
 using Beryl.GUI.Styles;
 using Beryl.GUI.Widgets;
@@ -24,6 +25,9 @@ public class GUIModule : BaseModule
 	/// <summary> User scale applied in addition to the window's DPI scaling. </summary>
 	public float UIScale { get; set; } = 1;
 
+	/// <summary> <see cref="ICursorProvider"/> that drives GUI cursor events using the screenspace. </summary>
+	public ICursorProvider ScreenspaceCursorProvider { get; set; } = null!;
+
 	/// <summary> Measures and arranges the tree. </summary>
 	public void UpdateLayout(Vector2 logicalViewport)
 	{
@@ -38,12 +42,15 @@ public class GUIModule : BaseModule
 	/// <inheritdoc/>
 	public override void Initialize()
 	{
+		ScreenspaceCursorProvider = new ScreenspaceCursorProvider();
+
 		StyleSheet.Default = Application.ResourceProvider.GetResource<StyleSheet>("Assets/Defaults/DefaultStyle.bss") ?? new();
 
 		RootWidget.StyleSheet = StyleSheet.Default;
 		RootWidget.StyleOverrides.Background = Color.Transparent;
 
 		Application.OnUpdate += Update;
+
 		Widget widget = new()
 		{
 			Rect = new(0, 0, 6, 6),

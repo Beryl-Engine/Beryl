@@ -1,6 +1,7 @@
 // This file is part of the Beryl Game Engine.
 // Licensed under the MIT license. (https://github.com/Beryl-Engine/Beryl/blob/main/LICENSE)
 
+using Beryl.GUI.Input;
 using Beryl.GUI.Layouts;
 using Beryl.GUI.Styles;
 using Beryl.Math;
@@ -20,6 +21,9 @@ public class Widget
 
 	/// <summary> The bounds produced by the <see cref="Layout"/>. </summary>
 	public Rect Bounds { get; private set; }
+
+	/// <summary> The <see cref="ICursorProvider"/> that drives GUI cursor events for this <see cref="Widget"/>. </summary>
+	public ICursorProvider CursorProvider { get; set; } = new ScreenspaceCursorProvider();
 
 	/// <summary> The <see cref="Styles.StyleSheet"/> override for this <see cref="Widget"/> and it's children. </summary>
 	public StyleSheet? StyleSheet { get; set; }
