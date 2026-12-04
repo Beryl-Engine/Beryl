@@ -23,9 +23,16 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Update="Assets\Editor\UI\DarkTheme.bss">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Update="ProjectInfo.beryl">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Assets\Editor\UI\" />
   </ItemGroup>
 
 </Project>

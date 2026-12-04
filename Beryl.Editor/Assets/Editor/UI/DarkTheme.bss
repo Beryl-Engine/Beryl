@@ -1,0 +1,11 @@
+Widget
+{
+	background-color: #2b2c2f;
+}
+
+Button
+{
+	background-color: #2b2c2f;
+	radius: 5;
+	padding: 4;
+}

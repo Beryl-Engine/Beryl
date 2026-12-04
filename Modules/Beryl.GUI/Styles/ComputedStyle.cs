@@ -9,12 +9,12 @@ namespace Beryl.GUI.Styles;
 /// <summary>
 /// The result of <see cref="StyleDeclarations"/> cascading.
 /// </summary>
-public sealed record ComputedStyle(Color Background, float Radius, Thickness Padding)
+public sealed record ComputedStyle(Color BackgroundColor, float Radius, Thickness Padding)
 {
 	public static ComputedStyle Default { get; } = new(Color.Transparent, 0, default);
 
 	public static ComputedStyle From(StyleDeclarations d) => new(
-		d.Background ?? Default.Background,
+		d.BackgroundColor ?? Default.BackgroundColor,
 		d.Radius ?? Default.Radius,
 		d.Padding ?? Default.Padding);
 }

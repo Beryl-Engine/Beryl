@@ -5,6 +5,7 @@ using Beryl.Audio;
 using Beryl.Common;
 using Beryl.GUI;
 using Beryl.GUI.Layouts;
+using Beryl.GUI.Styles;
 using Beryl.GUI.Widgets;
 using Beryl.Input;
 using Beryl.Math;
@@ -47,7 +48,7 @@ internal sealed class Program
 				Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 5f),
 			};
 
-			toolbar.StyleOverrides.Background = Color.Transparent;
+			toolbar.StyleOverrides.BackgroundColor = Color.Transparent;
 
 			Button fileButton = new()
 			{
@@ -67,6 +68,7 @@ internal sealed class Program
 			var gui = ModuleManager.GetModule<GUIModule>();
 			if (gui != null)
 			{
+				gui.RootWidget.StyleSheet = Application.ResourceProvider.GetResource<StyleSheet>("Assets/Editor/UI/DarkTheme.bss");
 				// hack
 				gui.RootWidget.Layout = new AnchorLayout(AnchorLayout.AnchorPoint.TopLeft);
 				gui.RootWidget.Children.Add(toolbar);

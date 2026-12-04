@@ -16,12 +16,12 @@ namespace Beryl.GUI;
 /// </summary>
 public class PaintEngine
 {
+	/// <summary> Framebuffer pixels per logical unit. </summary>
+	public Vector2 CoordinateScale { get; set; } = Vector2.One;
+
 	private Shader? rectShader;
 	private Shader? textureShader;
 	private Shader? textShader;
-
-	/// <summary> Framebuffer pixels per logical unit. </summary>
-	public Vector2 CoordinateScale { get; set; } = Vector2.One;
 
 	/// <summary> Queues the given <see cref="Rect"/> to be drawn with the specified <see cref="Color"/>. </summary>
 	public void DrawRect(Rect rect, Color color) => DrawRoundedRect(rect, color, 0);

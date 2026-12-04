@@ -1,11 +1,11 @@
 Widget
 {
-	background: #FFF;
+	background-color: #FFF;
 }
 
 Button
 {
-	background: #FFF;
+	background-color: #FFF;
 	radius: 5;
 	padding: 4;
 }

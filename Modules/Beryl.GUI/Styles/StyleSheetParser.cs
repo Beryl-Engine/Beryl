@@ -80,8 +80,8 @@ internal static class StyleSheetParser
 		{
 			switch (prop)
 			{
-				case "background":
-					d.Background = ParseColor(value);
+				case "background-color":
+					d.BackgroundColor = ParseColor(value);
 					break;
 				case "radius":
 					d.Radius = ParseFloat(value);

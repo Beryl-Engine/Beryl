@@ -9,7 +9,7 @@ namespace Beryl.GUI.Styles;
 public class StyleDeclarations
 {
 	/// <summary> The <see cref="Color"/> to draw the background with. </summary>
-	public Color? Background { get; set; }
+	public Color? BackgroundColor { get; set; }
 
 	/// <summary> Background corner radius. </summary>
 	public float? Radius { get; set; }
@@ -18,7 +18,7 @@ public class StyleDeclarations
 
 	public StyleDeclarations Over(StyleDeclarations weaker) => new()
 	{
-		Background = Background ?? weaker.Background,
+		BackgroundColor = BackgroundColor ?? weaker.BackgroundColor,
 		Radius = Radius ?? weaker.Radius,
 		Padding = Padding ?? weaker.Padding,
 	};

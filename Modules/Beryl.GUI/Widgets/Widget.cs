@@ -80,7 +80,7 @@ public class Widget
 	public virtual void Update() { }
 
 	/// <summary> Called when the <see cref="Widget"/> requests a draw. </summary>
-	public virtual void Draw(PaintEngine pEngine) => pEngine.DrawRoundedRect(Bounds, Style.Background, Style.Radius);
+	public virtual void Draw(PaintEngine pEngine) => pEngine.DrawRoundedRect(Bounds, Style.BackgroundColor, Style.Radius);
 
 	/// <summary> Computes the desired size. </summary>
 	public void Measure(Vector2 availableSize)
