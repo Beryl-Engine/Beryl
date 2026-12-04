@@ -1,6 +1,8 @@
 // This file is part of the Beryl Game Engine.
 // Licensed under the MIT license. (https://github.com/Beryl-Engine/Beryl/blob/main/LICENSE)
 
+using System.Globalization;
+
 namespace Beryl.Math;
 
 /// <summary>
@@ -45,6 +47,29 @@ public struct Color : IEquatable<Color>
 
 	/// <summary> Creates a <see cref="Color"/> from 0-255 values. </summary>
 	public static Color From255(int r, int g, int b, int a) => new(r / 255f, g / 255f, b / 255f, a / 255f);
+
+	/// <summary> Creates a <see cref="Color"/> from hex values. </summary>
+	/// <remarks> If the given hex is malformed, it will return a transparent color. </remarks>
+	public static Color FromHex(string value)
+	{
+		if (!value.StartsWith('#'))
+			return Transparent;
+
+		string hex = value[1..];
+
+		if (hex.Length is 3 or 4)
+			hex = string.Concat(hex.Select(c => new string(c, 2)));
+
+		if (hex.Length is not (6 or 8) || !hex.All(Uri.IsHexDigit))
+			return Transparent;
+
+		byte r = byte.Parse(hex[0..2], NumberStyles.HexNumber);
+		byte g = byte.Parse(hex[2..4], NumberStyles.HexNumber);
+		byte b = byte.Parse(hex[4..6], NumberStyles.HexNumber);
+		byte a = hex.Length == 8 ? byte.Parse(hex[6..8], NumberStyles.HexNumber) : (byte)255;
+
+		return new Color(r / 255f, g / 255f, b / 255f, a / 255f);
+	}
 
 	public static explicit operator Vector4(Color color) => new(color.R, color.G, color.B, color.A);
 

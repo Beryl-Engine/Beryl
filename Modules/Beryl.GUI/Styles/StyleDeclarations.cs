@@ -11,6 +11,9 @@ public class StyleDeclarations
 	/// <summary> The <see cref="Color"/> to draw the background with. </summary>
 	public Color? BackgroundColor { get; set; }
 
+	/// <summary> The <see cref="Color"/> to draw text with. </summary>
+	public Color? Color { get; set; }
+
 	/// <summary> Background corner radius. </summary>
 	public float? Radius { get; set; }
 
@@ -19,6 +22,7 @@ public class StyleDeclarations
 	public StyleDeclarations Over(StyleDeclarations weaker) => new()
 	{
 		BackgroundColor = BackgroundColor ?? weaker.BackgroundColor,
+		Color = Color ?? weaker.Color,
 		Radius = Radius ?? weaker.Radius,
 		Padding = Padding ?? weaker.Padding,
 	};

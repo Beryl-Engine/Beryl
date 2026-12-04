@@ -44,6 +44,7 @@ public class GUIModule : BaseModule
 		RootWidget.CursorProvider = new ScreenspaceCursorProvider();
 		RootWidget.StyleSheet = StyleSheet.Default;
 		RootWidget.StyleOverrides.BackgroundColor = Color.Transparent;
+		RootWidget.StyleOverrides.Padding = new();
 
 		Application.OnUpdate += Update;
 	}

@@ -33,7 +33,7 @@ public class Button : Widget
 		float scale = Mathematics.Min(content.Size.X / measured.Size.X, content.Size.Y / measured.Size.Y);
 
 		Vector2 position = new(content.Position.X + (content.Size.X - measured.Size.X * scale) * 0.5f - measured.Position.X * scale, content.Position.Y + (content.Size.Y - measured.Size.Y * scale) * 0.5f - measured.Position.Y * scale);
-		pEngine.DrawText(Text, position, Color.Black, font, font.Size * scale);
+		pEngine.DrawText(Text, position, Style.Color, font, font.Size * scale);
 	}
 
 	/// <inheritdoc/>

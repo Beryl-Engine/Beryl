@@ -83,6 +83,9 @@ internal static class StyleSheetParser
 				case "background-color":
 					d.BackgroundColor = ParseColor(value);
 					break;
+				case "color":
+					d.Color = ParseColor(value);
+					break;
 				case "radius":
 					d.Radius = ParseFloat(value);
 					break;
@@ -110,26 +113,7 @@ internal static class StyleSheetParser
 		return f;
 	}
 
-	private static Color ParseColor(string value)
-	{
-		if (!value.StartsWith('#'))
-			throw new FormatException($"Invalid color '{value}'. Expected #RGB, #RGBA, #RRGGBB or #RRGGBBAA.");
-
-		string hex = value[1..];
-
-		if (hex.Length is 3 or 4)
-			hex = string.Concat(hex.Select(c => new string(c, 2)));
-
-		if (hex.Length is not (6 or 8) || !hex.All(Uri.IsHexDigit))
-			throw new FormatException($"Invalid color '{value}'. Expected #RGB, #RGBA, #RRGGBB or #RRGGBBAA.");
-
-		byte r = byte.Parse(hex[0..2], NumberStyles.HexNumber);
-		byte g = byte.Parse(hex[2..4], NumberStyles.HexNumber);
-		byte b = byte.Parse(hex[4..6], NumberStyles.HexNumber);
-		byte a = hex.Length == 8 ? byte.Parse(hex[6..8], NumberStyles.HexNumber) : (byte)255;
-
-		return new Color(r / 255f, g / 255f, b / 255f, a / 255f);
-	}
+	private static Color ParseColor(string value) => Color.FromHex(value);
 
 	private static Thickness ParseThickness(string value)
 	{

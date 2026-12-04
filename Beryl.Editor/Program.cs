@@ -43,35 +43,33 @@ internal sealed class Program
 
 			cube.RigidBody.Colliders.Add(new BoxCollider(1, 1, 1));
 
-			Widget toolbar = new()
+			Widget dockableArea = new()
 			{
-				Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 5f),
+				Rect = new(-100, -100, 300, 400),
+				Layout = new ListLayout(ListLayout.ListDirection.Vertical, 0)
 			};
 
-			toolbar.StyleOverrides.BackgroundColor = Color.Transparent;
-
-			Button fileButton = new()
+			Button showcaseTab = new()
 			{
-				Rect = new(0, 0, 40, 20),
-				Text = "File"
+				Rect = new(0, 0, 80, 30),
+				Text = "Showcase"
 			};
 
-			Button editButton = new()
+			Widget showcaseDock = new()
 			{
-				Rect = new(0, 0, 40, 20),
-				Text = "Edit"
+				Rect = new(0, 0, dockableArea.Rect.Size.X, dockableArea.Rect.Size.Y),
 			};
 
-			toolbar.Children.Add(fileButton);
-			toolbar.Children.Add(editButton);
+			showcaseDock.StyleOverrides.BackgroundColor = Color.FromHex("#2b2c2f");
+
+			dockableArea.Children.Add(showcaseTab);
+			dockableArea.Children.Add(showcaseDock);
 
 			var gui = ModuleManager.GetModule<GUIModule>();
 			if (gui != null)
 			{
 				gui.RootWidget.StyleSheet = Application.ResourceProvider.GetResource<StyleSheet>("Assets/Editor/UI/DarkTheme.bss");
-				// hack
-				gui.RootWidget.Layout = new AnchorLayout(AnchorLayout.AnchorPoint.TopLeft);
-				gui.RootWidget.Children.Add(toolbar);
+				gui.RootWidget.Children.Add(dockableArea);
 			}
 
 			ModuleManager.GetModule<SceneModule>()?.CurrentScene.StartAll();
