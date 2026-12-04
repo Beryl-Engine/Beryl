@@ -9,7 +9,8 @@ namespace Beryl.RHI.Resources;
 public enum TextureFormat
 {
 	RGBA8,
-	RGB8
+	RGB8,
+	R8
 }
 
 /// <summary>

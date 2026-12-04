@@ -19,7 +19,7 @@ public class Font : Resource
 	public Dictionary<uint, FontGlyph> Glyphs { get; } = new();
 
 	/// <summary> Default system <see cref="Font"/>. </summary>
-	public static Font Default { get; } = FontEngine.GetSystemFont("Arial") ?? new Font(new Texture(0, 0, TextureFormat.RGB8));
+	public static Font Default { get; } = FontEngine.GetSystemFont("Arial") ?? new Font(new Texture(0, 0, TextureFormat.R8));
 
 	internal Font(Texture atlas)
 	{

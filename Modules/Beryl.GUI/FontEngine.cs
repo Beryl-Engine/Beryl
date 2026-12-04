@@ -85,7 +85,7 @@ internal static class FontEngine
 	/// <summary> Loads a <see cref="Font"/> from it's byte data. </summary>
 	public static Font FromBytes(ReadOnlySpan<byte> data)
 	{
-		var font = new STBFont(data.ToArray());
+		var font = new STBFont(data.ToArray()); // Anyway to not allocate array here?
 		float scale = font.ScaleForPixelHeight(FontSize);
 
 		var glyphBitmaps = new List<GlyphBitmap>();
@@ -163,7 +163,7 @@ internal static class FontEngine
 			rowHeight = Math.Math.Max(rowHeight, height);
 		}
 
-		Texture atlas = new(AtlasWidth, AtlasHeight, RHI.Resources.TextureFormat.RGB8, pixels);
+		Texture atlas = new(AtlasWidth, AtlasHeight, RHI.Resources.TextureFormat.R8, pixels);
 
 		var result = new Font(atlas);
 		foreach (var glyph in glyphs)

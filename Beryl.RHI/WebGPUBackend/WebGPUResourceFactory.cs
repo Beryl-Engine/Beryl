@@ -48,38 +48,34 @@ internal sealed class WebGPUResourceFactory(WebGPUDevice device) : IResourceFact
 		ArgumentOutOfRangeException.ThrowIfZero(key.Height);
 
 		int pixels = checked((int)(key.Width * key.Height));
+
 		int channels = key.Format switch
 		{
 			Resources.TextureFormat.RGBA8 => 4,
 			Resources.TextureFormat.RGB8 => 3,
+			Resources.TextureFormat.R8 => 1,
 			_ => throw new NotSupportedException($"Unsupported texture format '{key.Format}'.")
 		};
 
 		if (!key.Data.IsEmpty && key.Data.Length != checked(pixels * channels))
 			throw new ArgumentException("Texture data does not match its dimensions and format.", nameof(key));
 
-		Texture texture = device.Device.CreateTexture(new WebGpuSharp.TextureDescriptor
-		{
-			Size = new(key.Width, key.Height, 1),
-			Dimension = TextureDimension.D2,
-			Format = WebGpuSharp.TextureFormat.RGBA8Unorm,
-			Usage = TextureUsage.TextureBinding | TextureUsage.CopyDst
-		});
+		Texture texture = device.Device.CreateTexture(
+			new WebGpuSharp.TextureDescriptor
+			{
+				Size = new(key.Width, key.Height, 1),
+				Dimension = TextureDimension.D2,
+				Format = ToWebGPU(key.Format),
+				Usage = TextureUsage.TextureBinding | TextureUsage.CopyDst
+			});
 
 		if (!key.Data.IsEmpty)
 		{
-			ReadOnlySpan<byte> data = key.Data;
-			if (channels == 3)
-			{
-				byte[] rgba = new byte[checked(pixels * 4)];
-				for (int i = 0; i < pixels; i++)
-				{
-					data.Slice(i * 3, 3).CopyTo(rgba.AsSpan(i * 4, 3));
-					rgba[i * 4 + 3] = 255;
-				}
-				data = rgba;
-			}
-			device.Queue.WriteTexture(new TexelCopyTextureInfo { Texture = texture }, data, new TexelCopyBufferLayout { BytesPerRow = checked(key.Width * 4), RowsPerImage = key.Height }, new Extent3D(key.Width, key.Height, 1));
+			device.Queue.WriteTexture(
+				new TexelCopyTextureInfo { Texture = texture },
+				key.Data,
+				new TexelCopyBufferLayout { BytesPerRow = checked(key.Width * (uint)channels), RowsPerImage = key.Height },
+				new Extent3D(key.Width, key.Height, 1));
 		}
 
 		return new WebGPUTexture(texture);
@@ -245,7 +241,7 @@ internal sealed class WebGPUResourceFactory(WebGPUDevice device) : IResourceFact
 		return device.Device.CreatePipelineLayout(new PipelineLayoutDescriptor { BindGroupLayouts = layouts });
 	}
 
-	private static ShaderStage ToWebGPU(Resources.ShaderStages stages)
+	private static ShaderStage ToWebGPU(ShaderStages stages)
 	{
 		ShaderStage result = 0;
 		if (stages.HasFlag(Resources.ShaderStages.Vertex))
@@ -296,5 +292,13 @@ internal sealed class WebGPUResourceFactory(WebGPUDevice device) : IResourceFact
 		ComparisonMode.Greater => CompareFunction.Greater,
 		ComparisonMode.Never => CompareFunction.Never,
 		_ => throw new ArgumentOutOfRangeException(nameof(comparison))
+	};
+
+	private static WebGpuSharp.TextureFormat ToWebGPU(Resources.TextureFormat format) => format switch
+	{
+		Resources.TextureFormat.RGBA8 => WebGpuSharp.TextureFormat.RGBA8Unorm,
+		Resources.TextureFormat.RGB8 => throw new NotSupportedException("WebGPU does not support RGB8 textures. FIXME"),
+		Resources.TextureFormat.R8 => WebGpuSharp.TextureFormat.R8Unorm,
+		_ => throw new ArgumentOutOfRangeException(nameof(format))
 	};
 }
