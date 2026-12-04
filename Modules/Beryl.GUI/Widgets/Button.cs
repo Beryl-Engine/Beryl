@@ -19,7 +19,7 @@ public class Button : Widget
 	public override void Draw(PaintEngine pEngine)
 	{
 		base.Draw(pEngine);
-		pEngine.DrawText(Text, Bounds.Position + new Math.Vector2(0, Bounds.Size.Y), Math.Color.Black);
+		pEngine.DrawText(Text, Bounds.Position + new Math.Vector2(0, Bounds.Size.Y), Math.Color.Black, Font.Default, 16f);
 	}
 
 	/// <inheritdoc/>

@@ -80,13 +80,17 @@ public class PaintEngine
 	}
 
 	/// <summary> Queues the given text to be drawn with the specified <see cref="Font"/>. </summary>
-	public void DrawText(string text, Vector2 position, Color color, Font font)
+	public void DrawText(string text, Vector2 position, Color color, Font font, float? size = null)
 	{
-		if (string.IsNullOrEmpty(text) || color.A <= 0)
+		ArgumentNullException.ThrowIfNull(font);
+
+		float actualSize = size ?? font.Size;
+
+		if (string.IsNullOrEmpty(text) || color.A <= 0 || !float.IsFinite(actualSize) || actualSize <= 0)
 			return;
 
 		Texture atlas = font.FontAtlas;
-		if (atlas.Width <= 0 || atlas.Height <= 0 || font.Glyphs.Count == 0)
+		if (atlas.Width <= 0 || atlas.Height <= 0 || font.Glyphs.Count == 0 || font.Size <= 0)
 			return;
 
 		var viewport = Application.Window.InternalWindow.FramebufferSize;
@@ -104,6 +108,7 @@ public class PaintEngine
 
 		float atlasWidth = atlas.Width;
 		float atlasHeight = atlas.Height;
+		float scale = actualSize / font.Size;
 		Vector2 cursor = position;
 
 		foreach (char character in text)
@@ -113,10 +118,10 @@ public class PaintEngine
 
 			if (glyph.Width > 0 && glyph.Height > 0)
 			{
-				float left = cursor.X + glyph.BearingX;
-				float top = cursor.Y - glyph.BearingY;
-				float right = left + glyph.Width;
-				float bottom = top + glyph.Height;
+				float left = cursor.X + glyph.BearingX * scale;
+				float top = cursor.Y - glyph.BearingY * scale;
+				float right = left + glyph.Width * scale;
+				float bottom = top + glyph.Height * scale;
 
 				float u0 = glyph.X / atlasWidth;
 				float v0 = glyph.Y / atlasHeight;
@@ -143,7 +148,7 @@ public class PaintEngine
 				indices.Add(start + 3);
 			}
 
-			cursor.X += glyph.Advance;
+			cursor.X += glyph.Advance * scale;
 		}
 
 		if (vertices.Count == 0)
@@ -157,12 +162,6 @@ public class PaintEngine
 
 		rendering.QueueObject(new TextRenderable(material, vertices.ToImmutableArray(), uvs.ToImmutableArray(), indices.ToImmutableArray()), Matrix4x4.Identity);
 	}
-
-	/// <summary> Queues the given text to be drawn with the default <see cref="Font"/>. </summary>
-	public void DrawText(string text, Vector2 position, Color color) => DrawText(text, position, color, Font.Default);
-
-	/// <summary> Queues the given text to be drawn with the specified <see cref="Font"/>. </summary>
-	public void DrawText(string text, Vector2 position, Font font, Color color) => DrawText(text, position, color, font);
 
 	private sealed class RectRenderable(Material material) : IClientRenderable
 	{

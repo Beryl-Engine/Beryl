@@ -54,7 +54,7 @@ internal static class FontEngine
 
 	private const int AtlasWidth = 512;
 	private const int AtlasHeight = 512;
-	private const int FontSize = 32;
+	internal const int FontSize = 32;
 	private const int Padding = 1;
 
 	private const int FirstCharacter = 32;
@@ -165,7 +165,7 @@ internal static class FontEngine
 
 		Texture atlas = new(AtlasWidth, AtlasHeight, RHI.Resources.TextureFormat.R8, pixels);
 
-		var result = new Font(atlas);
+		var result = new Font(atlas, FontSize);
 		foreach (var glyph in glyphs)
 			result.Glyphs.Add(glyph.Key, glyph.Value);
 

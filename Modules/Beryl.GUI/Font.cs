@@ -18,12 +18,16 @@ public class Font : Resource
 	/// <summary> All individual <see cref="FontGlyph"/>s contained in this <see cref="Font"/>. </summary>
 	public Dictionary<uint, FontGlyph> Glyphs { get; } = new();
 
-	/// <summary> Default system <see cref="Font"/>. </summary>
-	public static Font Default { get; } = FontEngine.GetSystemFont("Arial") ?? new Font(new Texture(0, 0, TextureFormat.R8));
+	/// <summary> The size that this <see cref="Font"/>'s glyphs were rasterized at. </summary>
+	public int Size { get; }
 
-	internal Font(Texture atlas)
+	/// <summary> Default system <see cref="Font"/>. </summary>
+	public static Font Default { get; } = FontEngine.GetSystemFont("Arial") ?? new Font(new Texture(0, 0, TextureFormat.R8), FontEngine.FontSize);
+
+	internal Font(Texture atlas, int size)
 	{
 		FontAtlas = atlas;
+		Size = size;
 	}
 }
 
