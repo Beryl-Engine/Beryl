@@ -9,50 +9,6 @@ namespace Beryl.GUI;
 
 internal static class FontEngine
 {
-	public static IEnumerable<string> SystemFontPaths
-	{
-		get
-		{
-			foreach (string directory in SystemFontDirectories)
-			{
-				foreach (string file in Directory.EnumerateFiles(directory, "*.*", SearchOption.AllDirectories))
-				{
-					string extension = Path.GetExtension(file);
-					if (extension.Equals(".ttf", StringComparison.OrdinalIgnoreCase) || extension.Equals(".otf", StringComparison.OrdinalIgnoreCase))
-						yield return file;
-				}
-			}
-		}
-	}
-
-	internal static IEnumerable<string> SystemFontDirectories
-	{
-		get
-		{
-			string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-
-			// TODO: Verify these are accurate
-			if (OperatingSystem.IsWindows())
-			{
-				yield return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Fonts");
-				yield return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "Windows", "Fonts");
-			}
-			else if (OperatingSystem.IsMacOS())
-			{
-				yield return "/System/Library/Fonts";
-				yield return "/Library/Fonts";
-				yield return Path.Combine(home, "Library", "Fonts");
-			}
-			else if (OperatingSystem.IsLinux())
-			{
-				yield return "/usr/share/fonts";
-				yield return "/usr/local/share/fonts";
-				yield return Path.Combine(home, ".fonts");
-				yield return Path.Combine(home, ".local", "share", "fonts");
-			}
-		}
-	}
-
 	private const int AtlasWidth = 512;
 	private const int AtlasHeight = 512;
 	internal const int FontSize = 32;
@@ -72,16 +28,6 @@ internal static class FontEngine
 		byte[]? Bitmap,
 		int BitmapOffset
 	);
-
-	/// <summary> Loads a <see cref="Font"/> provided by the operating system. </summary>
-	public static Font? GetSystemFont(string name)
-	{
-		string? fontPath = SystemFontPaths.FirstOrDefault(path => Path.GetFileName(path).Contains("Arial", StringComparison.OrdinalIgnoreCase));
-		if (fontPath != null)
-			return FromBytes(File.ReadAllBytes(fontPath));
-
-		return null;
-	}
 
 	/// <summary> Loads a <see cref="Font"/> from it's byte data. </summary>
 	public static Font FromBytes(ReadOnlySpan<byte> data)

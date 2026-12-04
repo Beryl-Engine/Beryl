@@ -40,10 +40,7 @@ VertexOutput Vertex(VertexInput i)
 
     float4 worldPos = mul(Object.ModelMatrix, float4(i.Position, 1.0));
 
-    o.Position = mul(
-        Camera.ProjectionMatrix,
-        mul(Camera.ViewMatrix, worldPos)
-    );
+    o.Position = mul(Camera.ProjectionMatrix, mul(Camera.ViewMatrix, worldPos));
 
     o.WorldPosition = worldPos.xyz;
     o.UV = i.UV;

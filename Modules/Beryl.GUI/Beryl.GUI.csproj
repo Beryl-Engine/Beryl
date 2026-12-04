@@ -12,15 +12,14 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Assets\Defaults\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="StbTrueTypeNext" Version="1.0.3" />
   </ItemGroup>
 
   <ItemGroup>
     <None Update="Assets\Defaults\DefaultStyle.bss">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="Assets\Defaults\Poppins-Regular.ttf">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="Assets\Defaults\Rect.slang">

@@ -1,12 +1,12 @@
 // This file is part of the Beryl Game Engine.
 // Licensed under the MIT license. (https://github.com/Beryl-Engine/Beryl/blob/main/LICENSE)
 
+using Beryl.Common;
 using Beryl.Common.Resources;
 using Beryl.Common.Resources.DefaultProvider;
 using Beryl.Math;
 using Beryl.Rendering.Resources;
 using Beryl.RHI.Resources;
-using static System.Net.Mime.MediaTypeNames;
 
 namespace Beryl.GUI;
 
@@ -23,8 +23,8 @@ public class Font : Resource
 	/// <summary> The size that this <see cref="Font"/>'s glyphs were rasterized at. </summary>
 	public int Size { get; }
 
-	/// <summary> Default system <see cref="Font"/>. </summary>
-	public static Font Default { get; } = FontEngine.GetSystemFont("Arial") ?? new Font(new Texture(0, 0, TextureFormat.R8), FontEngine.FontSize);
+	/// <summary> Default engine <see cref="Font"/>. </summary>
+	public static Font Default { get; } = Application.ResourceProvider.GetResource<Font>("Assets/Defaults/Poppins-Regular.ttf") ?? new Font(new Texture(0, 0, TextureFormat.R8), 32);
 
 	internal Font(Texture atlas, int size)
 	{
