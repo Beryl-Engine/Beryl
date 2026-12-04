@@ -51,12 +51,14 @@ internal sealed class Program
 
 			Button fileButton = new()
 			{
-				Rect = new(0, 0, 40, 20)
+				Rect = new(0, 0, 40, 20),
+				Text = "File"
 			};
 
 			Button editButton = new()
 			{
-				Rect = new(0, 0, 40, 20)
+				Rect = new(0, 0, 40, 20),
+				Text = "Edit"
 			};
 
 			toolbar.Children.Add(fileButton);

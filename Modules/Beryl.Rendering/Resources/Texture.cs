@@ -67,8 +67,13 @@ public class Texture : Resource
 		for (int i = 0; i < Data.Length; i += pixelSize)
 		{
 			data.Add(r);
-			data.Add(g);
-			data.Add(b);
+
+			if (pixelSize >= 3)
+			{
+				data.Add(g);
+				data.Add(b);
+			}
+
 			if (pixelSize == 4)
 				data.Add(a);
 		}
@@ -83,6 +88,8 @@ public class Texture : Resource
 				return 4;
 			case TextureFormat.RGB8:
 				return 3;
+			case TextureFormat.R8:
+				return 1;
 			default:
 				throw new ArgumentException("Invalid texture format.");
 		}

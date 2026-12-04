@@ -5,6 +5,8 @@ namespace Beryl.GUI.Widgets;
 
 public class Button : Widget
 {
+	public string Text { get; set; } = string.Empty;
+
 	public bool IsHovered { get; private set; }
 	public bool IsPressed { get; private set; }
 
@@ -12,6 +14,13 @@ public class Button : Widget
 	public event Action? Released;
 	public event Action? Hovered;
 	public event Action? Unhovered;
+
+	/// <inheritdoc/>
+	public override void Draw(PaintEngine pEngine)
+	{
+		base.Draw(pEngine);
+		pEngine.DrawText(Text, Bounds.Position + new Math.Vector2(0, Bounds.Size.Y), Math.Color.Black);
+	}
 
 	/// <inheritdoc/>
 	public override void Update()
