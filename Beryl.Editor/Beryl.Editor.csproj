@@ -23,6 +23,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Update="Assets\Editor\Icons\slideshow.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Update="Assets\Editor\UI\DarkTheme.bss">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

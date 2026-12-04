@@ -16,6 +16,7 @@ public class TextureDisplay : Widget
 	/// <inheritdoc/>
 	public override void Draw(PaintEngine pEngine)
 	{
+		base.Draw(pEngine);
 		if (Texture == null)
 			return;
 

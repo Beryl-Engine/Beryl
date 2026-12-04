@@ -52,10 +52,25 @@ internal sealed class Program
 			Button showcaseTab = new()
 			{
 				Rect = new(0, 0, 80, 20),
-				Text = "Showcase"
+				Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 5, ListLayout.CrossAxisAlignment.Center)
 			};
 
 			showcaseTab.StyleOverrides.Radius = new Corners(4, 4, 0, 0);
+
+			TextureDisplay tabIcon = new()
+			{
+				Rect = new(0, 0, 14, 14),
+				Texture = Application.ResourceProvider.GetResource<Texture>("Assets/Editor/Icons/slideshow.png")
+			};
+
+			Label tabText = new()
+			{
+				Rect = new(0, 0, 70, 10),
+				Text = "Showcase"
+			};
+
+			showcaseTab.Children.Add(tabIcon);
+			showcaseTab.Children.Add(tabText);
 
 			Widget showcaseDock = new()
 			{
