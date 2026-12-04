@@ -1,6 +1,7 @@
 // This file is part of the Beryl Game Engine.
 // Licensed under the MIT license. (https://github.com/Beryl-Engine/Beryl/blob/main/LICENSE)
 
+using Beryl.Common.Utility;
 using Beryl.GUI.Input;
 using Beryl.GUI.Layouts;
 using Beryl.GUI.Styles;
@@ -23,7 +24,24 @@ public class Widget
 	public Rect Bounds { get; private set; }
 
 	/// <summary> The <see cref="ICursorProvider"/> that drives GUI cursor events for this <see cref="Widget"/>. </summary>
-	public ICursorProvider CursorProvider { get; set; } = new ScreenspaceCursorProvider();
+	public ICursorProvider CursorProvider
+	{
+		get
+		{
+			Widget? current = this;
+			while (current != null)
+			{
+				if (current.cursorProvider != null)
+					return current.cursorProvider;
+
+				current = current.Parent;
+			}
+
+			BerylConsole.Warning("Could not resolve CursorProvider for Widget.");
+			return new ScreenspaceCursorProvider();
+		}
+		set => cursorProvider = value;
+	}
 
 	/// <summary> The <see cref="Styles.StyleSheet"/> override for this <see cref="Widget"/> and it's children. </summary>
 	public StyleSheet? StyleSheet { get; set; }
@@ -53,6 +71,8 @@ public class Widget
 
 	/// <summary> All child <see cref="Widget"/>s. </summary>
 	public WidgetCollection Children { get; }
+
+	private ICursorProvider? cursorProvider;
 
 	public Widget() => Children = new(this);
 

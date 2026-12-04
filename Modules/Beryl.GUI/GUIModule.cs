@@ -25,9 +25,6 @@ public class GUIModule : BaseModule
 	/// <summary> User scale applied in addition to the window's DPI scaling. </summary>
 	public float UIScale { get; set; } = 1;
 
-	/// <summary> <see cref="ICursorProvider"/> that drives GUI cursor events using the screenspace. </summary>
-	public ICursorProvider ScreenspaceCursorProvider { get; set; } = null!;
-
 	/// <summary> Measures and arranges the tree. </summary>
 	public void UpdateLayout(Vector2 logicalViewport)
 	{
@@ -42,10 +39,9 @@ public class GUIModule : BaseModule
 	/// <inheritdoc/>
 	public override void Initialize()
 	{
-		ScreenspaceCursorProvider = new ScreenspaceCursorProvider();
-
 		StyleSheet.Default = Application.ResourceProvider.GetResource<StyleSheet>("Assets/Defaults/DefaultStyle.bss") ?? new();
 
+		RootWidget.CursorProvider = new ScreenspaceCursorProvider();
 		RootWidget.StyleSheet = StyleSheet.Default;
 		RootWidget.StyleOverrides.Background = Color.Transparent;
 
