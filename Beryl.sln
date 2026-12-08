@@ -32,7 +32,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Beryl.VirtualReality", "Mod
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Beryl.Assemblies", "Beryl.Assemblies\Beryl.Assemblies.csproj", "{8E73D1CC-5812-477A-A4F4-C89D0309C3D8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Beryl.Editor", "Beryl.Editor\Beryl.Editor.csproj", "{C68C4CA4-E861-4667-A210-FD3F8EAA053C}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Beryl.Editor", "Players\Beryl.Editor\Beryl.Editor.csproj", "{C68C4CA4-E861-4667-A210-FD3F8EAA053C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
