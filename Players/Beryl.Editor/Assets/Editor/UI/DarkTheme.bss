@@ -26,8 +26,15 @@ DockableWindow
 	radius: 4;
 }
 
-Checkbox #indicator
+Checkbox #toggle
 {
 	background-color: #1a1a1c;
 	radius: 5;
+	padding: 3;
+}
+
+Checkbox #indicator
+{
+	background-color: #2297f3;
+	radius: 3;
 }

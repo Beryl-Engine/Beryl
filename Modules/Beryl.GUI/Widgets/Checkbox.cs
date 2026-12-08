@@ -2,7 +2,6 @@
 // Licensed under the MIT license. (https://github.com/Beryl-Engine/Beryl/blob/main/LICENSE)
 
 using Beryl.GUI.Layouts;
-using Beryl.GUI.Styles;
 
 namespace Beryl.GUI.Widgets;
 
@@ -25,6 +24,7 @@ public class Checkbox : Widget
 				return;
 
 			field = value;
+			IndicatorWidget.IsVisible = field;
 
 			if (field)
 				Checked?.Invoke();
@@ -45,21 +45,34 @@ public class Checkbox : Widget
 	/// <summary> The <see cref="Label"/> that displays <see cref="Text"/>. </summary>
 	protected Label TextLabel { get; }
 
+	/// <summary> The <see cref="Widget"/> that acts as the check box indicator. </summary>
+	protected Widget IndicatorWidget { get; }
+
 	public Checkbox() : this(string.Empty) { }
 	public Checkbox(string text)
 	{
 		Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 6, ListLayout.CrossAxisAlignment.Center);
 
-		ToggleButton = new Button
+		IndicatorWidget = new Widget
 		{
 			Name = "indicator",
-			PreferredSize = new(18, 18),
-			HorizontalSizePolicy = SizePolicy.Fixed,
-			VerticalSizePolicy = SizePolicy.Fixed
+			HorizontalSizePolicy = SizePolicy.Expanding,
+			VerticalSizePolicy = SizePolicy.Expanding,
+
+			IsVisible = false
 		};
 
-		ToggleButton.Style.Padding = new Thickness(0);
-		ToggleButton.Pressed += () => IsChecked = !IsChecked;
+		ToggleButton = new Button
+		{
+			Name = "toggle",
+			PreferredSize = new(18, 18),
+			HorizontalSizePolicy = SizePolicy.Fixed,
+			VerticalSizePolicy = SizePolicy.Fixed,
+			
+			Children = { IndicatorWidget }
+		};
+
+		ToggleButton.Pressed += () => { IsChecked = !IsChecked; };
 
 		TextLabel = new Label(text)
 		{

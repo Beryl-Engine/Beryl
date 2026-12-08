@@ -20,6 +20,9 @@ public class Widget
 	/// <summary> The name of this <see cref="Widget"/>. </summary>
 	public string? Name { get; set; }
 
+	/// <summary> Whether this <see cref="Widget"/> is visible and participates in layouting. </summary>
+	public bool IsVisible { get; set; } = true;
+
 	/// <summary> Optional local offset used when the parent has no <see cref="Layout"/>. </summary>
 	public Vector2 Offset { get; set; }
 
@@ -95,6 +98,12 @@ public class Widget
 	/// <summary> Computes the size requested by this <see cref="Widget"/>. </summary>
 	public void Measure(Vector2 availableSize)
 	{
+		if (!IsVisible)
+		{
+			MeasuredSize = SizeRequest.Empty;
+			return;
+		}
+
 		ValidateSizeLimits();
 
 		Vector2 padding = Style.Padding.Size;
@@ -111,12 +120,11 @@ public class Widget
 			foreach (Widget child in Children)
 			{
 				child.Measure(inner);
+				if (!child.IsVisible)
+					continue;
 
 				Vector2 offset = Vector2.Max(child.Offset, Vector2.Zero);
-				request = SizeRequest.Combine(request, new SizeRequest(
-					offset + child.MeasuredSize.Minimum,
-					offset + child.MeasuredSize.Preferred,
-					SizeRequest.Infinite));
+				request = SizeRequest.Combine(request, new SizeRequest(offset + child.MeasuredSize.Minimum, offset + child.MeasuredSize.Preferred, SizeRequest.Infinite));
 			}
 		}
 
@@ -144,6 +152,12 @@ public class Widget
 		{
 			foreach (Widget child in Children)
 			{
+				if (!child.IsVisible)
+				{
+					child.Arrange(default);
+					continue;
+				}
+
 				child.Arrange(new Rect(
 					content.Position.X + child.Offset.X,
 					content.Position.Y + child.Offset.Y,
@@ -161,6 +175,9 @@ public class Widget
 
 	internal void UpdateTree()
 	{
+		if (!IsVisible)
+			return;
+
 		Update();
 		foreach (var child in Children)
 			child.UpdateTree();
@@ -168,6 +185,9 @@ public class Widget
 
 	internal void DrawTree(PaintEngine engine)
 	{
+		if (!IsVisible)
+			return;
+
 		Draw(engine);
 		foreach (var child in Children)
 			child.DrawTree(engine);
@@ -186,6 +206,7 @@ public class Widget
 			{
 				if (MatchesSelector(rule.Selector, out int specificity))
 					matches.Add((rule.Declarations, specificity, order));
+
 				order++;
 			}
 		}
