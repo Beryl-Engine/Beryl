@@ -1,7 +1,6 @@
 // This file is part of the Beryl Game Engine.
 // Licensed under the MIT license. (https://github.com/Beryl-Engine/Beryl/blob/main/LICENSE)
 
-using Beryl.Common;
 using Beryl.GUI.Layouts;
 using Beryl.GUI.Widgets;
 using Beryl.GUI.Styles;
@@ -15,8 +14,8 @@ public abstract class DockableWindow : Widget
 	/// <summary> The name of the <see cref="DockableWindow"/>. </summary>
 	public abstract string Name { get; }
 
-	/// <summary> Path to the icon to display. </summary>
-	public abstract string IconPath { get; }
+	/// <summary> The icon to display. </summary>
+	public abstract Texture Icon { get; }
 
 	public Widget Content { get; }
 
@@ -35,6 +34,7 @@ public abstract class DockableWindow : Widget
 			Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 4, ListLayout.CrossAxisAlignment.Center)
 		};
 
+		tab.Style.Padding = new Thickness(12, 5);
 		tab.Style.Radius = new Corners(4, 4, 0, 0);
 
 		TextureDisplay tabIcon = new()
@@ -42,7 +42,7 @@ public abstract class DockableWindow : Widget
 			PreferredSize = new(15, 15),
 			HorizontalSizePolicy = SizePolicy.Fixed,
 			VerticalSizePolicy = SizePolicy.Fixed,
-			Texture = Application.ResourceProvider.GetResource<Texture>(IconPath)
+			Texture = Icon
 		};
 
 		Label tabText = new(Name)

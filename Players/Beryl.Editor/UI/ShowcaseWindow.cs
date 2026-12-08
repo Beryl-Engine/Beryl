@@ -2,6 +2,7 @@
 // Licensed under the MIT license. (https://github.com/Beryl-Engine/Beryl/blob/main/LICENSE)
 
 using Beryl.GUI.Widgets;
+using Beryl.Rendering.Resources;
 
 namespace Beryl.Editor.UI;
 
@@ -11,7 +12,7 @@ internal sealed class ShowcaseWindow : DockableWindow
 	public override string Name { get; } = "Showcase";
 
 	/// <inheritdoc/>
-	public override string IconPath { get; } = "Assets/Editor/Icons/magnify.png";
+	public override Texture Icon { get; } = Icons.Magnify;
 
 	public ShowcaseWindow()
 	{

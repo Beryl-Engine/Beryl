@@ -1,0 +1,17 @@
+// This file is part of the Beryl Game Engine.
+// Licensed under the MIT license. (https://github.com/Beryl-Engine/Beryl/blob/main/LICENSE)
+
+using Beryl.Common;
+using Beryl.Rendering.Resources;
+
+namespace Beryl.Editor.UI;
+
+/// <summary>
+/// <see cref="Texture"/> icons built into the Editor.
+/// </summary>
+public static class Icons
+{
+	public static Texture Get(string name) => Application.ResourceProvider.GetResource<Texture>($"Assets/Editor/Icons/{name}") ?? Texture.White;
+
+	public static Texture Magnify { get; } = Get("magnify.png");
+}
