@@ -25,3 +25,10 @@ DockableWindow
 	padding: 3;
 	radius: 4;
 }
+
+Checkbox
+{
+	color: #2297f3;
+	background-color: #1a1a1c;
+	radius: 5;
+}
