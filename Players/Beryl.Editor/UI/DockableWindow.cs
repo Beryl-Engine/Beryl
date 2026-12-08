@@ -26,7 +26,7 @@ public abstract class DockableWindow : Widget
 		HorizontalSizePolicy = SizePolicy.Fixed;
 		VerticalSizePolicy = SizePolicy.Fixed;
 
-		Button tab = new()
+		Button tab = new(Name)
 		{
 			PreferredSize = new(0, 20),
 			HorizontalSizePolicy = SizePolicy.Fixed,
@@ -45,14 +45,7 @@ public abstract class DockableWindow : Widget
 			Texture = Icon
 		};
 
-		Label tabText = new(Name)
-		{
-			HorizontalSizePolicy = SizePolicy.Preferred,
-			VerticalSizePolicy = SizePolicy.Fixed,
-		};
-
-		tab.Children.Add(tabIcon);
-		tab.Children.Add(tabText);
+		tab.Children.Insert(0, tabIcon);
 
 		Content = new()
 		{

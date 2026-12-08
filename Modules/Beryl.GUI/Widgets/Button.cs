@@ -10,7 +10,11 @@ namespace Beryl.GUI.Widgets;
 public class Button : Widget
 {
 	/// <summary> The text to draw on this <see cref="Button"/>. </summary>
-	public string Text { get; set; } = string.Empty;
+	public string Text
+	{
+		get => TextLabel.Text;
+		set => TextLabel.Text = value;
+	}
 
 	public bool IsHovered { get; private set; }
 	public bool IsPressed { get; private set; }
@@ -20,40 +24,24 @@ public class Button : Widget
 	public event Action? Hovered;
 	public event Action? Unhovered;
 
-	/// <inheritdoc/>
-	protected override SizeRequest MeasureContent(Vector2 availableSize)
+	/// <summary> The <see cref="Label"/> that renders <see cref="Text"/>. </summary>
+	protected Label TextLabel { get; }
+
+	public Button() : this(string.Empty) { }
+	public Button(string text)
 	{
-		if (string.IsNullOrEmpty(Text))
-			return SizeRequest.Empty;
-
-		Rect measured = Font.Default.MeasureBounds(Text);
-		return SizeRequest.FromContent(measured.Size);
-	}
-
-	/// <inheritdoc/>
-	public override void Draw(PaintEngine pEngine)
-	{
-		base.Draw(pEngine);
-
-		if (string.IsNullOrEmpty(Text))
-			return;
-
-		Rect content = Style.Padding.Deflate(Bounds);
-
-		Font font = Font.Default;
-		Rect measured = font.MeasureBounds(Text);
-
-		float x = Style.TextAlign switch
+		TextLabel = new Label
 		{
-			TextAlign.Left => content.Position.X - measured.Position.X,
-			TextAlign.Right => content.Position.X + content.Size.X - measured.Size.X - measured.Position.X,
-			TextAlign.Center => content.Position.X + (content.Size.X - measured.Size.X) * 0.5f - measured.Position.X,
-			_ => content.Position.X
+			HorizontalSizePolicy = SizePolicy.Expanding,
+			VerticalSizePolicy = SizePolicy.Expanding
 		};
 
-		float y = content.Position.Y + (content.Size.Y - measured.Size.Y) * 0.5f - measured.Position.Y;
+		TextLabel.Style.BackgroundColor = Color.Transparent;
+		TextLabel.Style.Padding = new Thickness(0);
 
-		pEngine.DrawText(Text, new Vector2(x, y), Style.Color, font, font.Size);
+		Children.Add(TextLabel);
+		Layout = new AnchorLayout(AnchorLayout.AnchorPoint.Center);
+		Text = text;
 	}
 
 	/// <inheritdoc/>
