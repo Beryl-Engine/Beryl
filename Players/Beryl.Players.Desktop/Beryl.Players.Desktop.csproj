@@ -24,6 +24,9 @@
     <None Update="Assets\Sponza.glb">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Update="Assets\TestCompute.slang">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Update="ProjectInfo.beryl">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

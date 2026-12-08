@@ -40,6 +40,12 @@ internal sealed class Program
 
 			cube.RigidBody.Colliders.Add(new BoxCollider(1, 1, 1));
 
+			Shader? testCompute = Application.ResourceProvider.GetResource<Shader>("Assets/TestCompute.slang");
+			if (testCompute != null)
+			{
+				testCompute.EnqueueDispatch(10, 1, 1);
+			}
+
 			ModuleManager.GetModule<SceneModule>()?.CurrentScene.StartAll();
 		};
 

@@ -1,7 +1,6 @@
 // This file is part of the Beryl Game Engine.
 // Licensed under the MIT license. (https://github.com/Beryl-Engine/Beryl/blob/main/LICENSE)
 
-using Beryl.Common.Utility;
 using Beryl.GUI.Widgets;
 using Beryl.Rendering.Resources;
 
@@ -20,10 +19,7 @@ internal sealed class ShowcaseWindow : DockableWindow
 		Label test = new("Checkbox");
 
 		Checkbox check01 = new("Unchecked");
-		Checkbox check02 = new("Checked")
-		{
-			IsChecked = true
-		};
+		Checkbox check02 = new("Checked") { IsChecked = true };
 
 		Content.Children.Add(test);
 		Content.Children.Add(check01);

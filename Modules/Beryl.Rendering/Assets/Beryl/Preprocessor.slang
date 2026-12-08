@@ -5,7 +5,7 @@
 // Macros.
 // -----------------------------------------------------------------------------
 
-// Defines a parameter block that can be read from the engine.
+/// @brief Defines a parameter block that can be read from the engine.
 #define SHADER_PARAMETERS(params)                                                                                      \
     struct ShaderParameters                                                                                            \
     {                                                                                                                  \
@@ -13,7 +13,7 @@
     };                                                                                                                 \
     ParameterBlock<ShaderParameters> Parameters;
 
-// Allows applying attributes at a shader level.
+/// @brief Allows applying attributes at a shader level.
 #define SHADER_ATTRIBUTES(attributes)                                                                                      \
 	attributes                                                                                           \
     struct ShaderAttributes {};
