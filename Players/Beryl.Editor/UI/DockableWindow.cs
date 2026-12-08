@@ -12,10 +12,10 @@ namespace Beryl.Editor.UI;
 public abstract class DockableWindow : Widget
 {
 	/// <summary> The name of the <see cref="DockableWindow"/>. </summary>
-	public abstract string Name { get; }
+	public abstract string TabName { get; }
 
 	/// <summary> The icon to display. </summary>
-	public abstract Texture Icon { get; }
+	public abstract Texture TabIcon { get; }
 
 	public Widget Content { get; }
 
@@ -26,7 +26,7 @@ public abstract class DockableWindow : Widget
 		HorizontalSizePolicy = SizePolicy.Fixed;
 		VerticalSizePolicy = SizePolicy.Fixed;
 
-		Button tab = new(Name)
+		Button tab = new(TabName)
 		{
 			PreferredSize = new(0, 20),
 			HorizontalSizePolicy = SizePolicy.Fixed,
@@ -42,7 +42,7 @@ public abstract class DockableWindow : Widget
 			PreferredSize = new(15, 15),
 			HorizontalSizePolicy = SizePolicy.Fixed,
 			VerticalSizePolicy = SizePolicy.Fixed,
-			Texture = Icon
+			Texture = TabIcon
 		};
 
 		tab.Children.Insert(0, tabIcon);

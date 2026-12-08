@@ -17,6 +17,9 @@ public class Widget
 	/// <summary> The parent <see cref="Widget"/>. </summary>
 	public Widget? Parent { get; internal set; }
 
+	/// <summary> The name of this <see cref="Widget"/>. </summary>
+	public string? Name { get; set; }
+
 	/// <summary> Optional local offset used when the parent has no <see cref="Layout"/>. </summary>
 	public Vector2 Offset { get; set; }
 
@@ -175,20 +178,27 @@ public class Widget
 		if (StyleSheet != null)
 			sheets.Add(StyleSheet);
 
-		var computed = new Style();
+		var matches = new List<(Style declarations, int specificity, int order)>();
+		int order = 0;
 		foreach (var sheet in sheets)
 		{
 			foreach (var rule in sheet.Rules)
 			{
-				Type? selectorType = GetType().Assembly.GetType($"{GetType().Namespace}.{rule.Selector}");
-
-				if (selectorType == null)
-					selectorType = Type.GetType(rule.Selector);
-
-				if (selectorType != null && selectorType.IsAssignableFrom(GetType()))
-					computed = rule.Declarations.Over(computed);
+				if (MatchesSelector(rule.Selector, out int specificity))
+					matches.Add((rule.Declarations, specificity, order));
+				order++;
 			}
 		}
+
+		matches.Sort((a, b) =>
+		{
+			int cmp = a.specificity.CompareTo(b.specificity);
+			return cmp != 0 ? cmp : a.order.CompareTo(b.order);
+		});
+
+		var computed = new Style();
+		foreach (var match in matches)
+			computed = match.declarations.Over(computed);
 
 		Style.SetComputed(computed);
 
@@ -197,5 +207,104 @@ public class Widget
 
 		if (StyleSheet != null)
 			sheets.RemoveAt(sheets.Count - 1);
+	}
+
+	private bool MatchesSelector(string selector, out int specificity)
+	{
+		specificity = 0;
+		if (string.IsNullOrWhiteSpace(selector))
+			return false;
+
+		string[] parts = selector.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+		if (parts.Length == 0)
+			return false;
+
+		if (!MatchesSimpleSelector(parts[^1], out int lastSpec))
+			return false;
+
+		specificity += lastSpec;
+
+		int partIndex = parts.Length - 2;
+		Widget? ancestor = Parent;
+		while (ancestor != null && partIndex >= 0)
+		{
+			if (ancestor.MatchesSimpleSelector(parts[partIndex], out int ancSpec))
+			{
+				specificity += ancSpec;
+				partIndex--;
+			}
+
+			ancestor = ancestor.Parent;
+		}
+
+		return partIndex < 0;
+	}
+
+	private bool MatchesSimpleSelector(string selector, out int specificity)
+	{
+		specificity = 0;
+		if (string.IsNullOrWhiteSpace(selector))
+			return false;
+
+		selector = selector.Trim();
+
+		string? typeSelector = null;
+		string? nameSelector = null;
+
+		int hash = selector.IndexOf('#');
+		if (hash >= 0)
+		{
+			typeSelector = hash > 0 ? selector[..hash].Trim() : null;
+			nameSelector = selector[(hash + 1)..].Trim();
+			if (nameSelector.Length == 0)
+				return false;
+		}
+		else
+		{
+			typeSelector = selector;
+		}
+
+		if (nameSelector != null)
+		{
+			if (Name == null || !string.Equals(Name, nameSelector, StringComparison.Ordinal))
+				return false;
+			specificity += 100;
+		}
+
+		if (!string.IsNullOrEmpty(typeSelector))
+		{
+			if (typeSelector == "*")
+			{
+				specificity += 1;
+				return true;
+			}
+
+			Type? selectorType = GetType().Assembly.GetType($"{GetType().Namespace}.{typeSelector}");
+			if (selectorType == null)
+				selectorType = Type.GetType(typeSelector);
+
+			if (selectorType == null)
+			{
+				Type? current = GetType();
+				while (current != null && current != typeof(object))
+				{
+					if (string.Equals(current.Name, typeSelector, StringComparison.OrdinalIgnoreCase))
+					{
+						specificity += 10;
+						return true;
+					}
+					current = current.BaseType;
+				}
+
+				return false;
+			}
+
+			if (!selectorType.IsAssignableFrom(GetType()))
+				return false;
+
+			specificity += 10;
+		}
+
+		return true;
 	}
 }

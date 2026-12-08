@@ -1,9 +1,7 @@
 // This file is part of the Beryl Game Engine.
 // Licensed under the MIT license. (https://github.com/Beryl-Engine/Beryl/blob/main/LICENSE)
 
-using Beryl.Common.Utility;
 using Beryl.GUI.Widgets;
-using Beryl.Math;
 using Beryl.Rendering.Resources;
 
 namespace Beryl.Editor.UI;
@@ -11,26 +9,23 @@ namespace Beryl.Editor.UI;
 internal sealed class ShowcaseWindow : DockableWindow
 {
 	/// <inheritdoc/>
-	public override string Name { get; } = "Showcase";
+	public override string TabName { get; } = "Showcase";
 
 	/// <inheritdoc/>
-	public override Texture Icon { get; } = Icons.Magnify;
+	public override Texture TabIcon { get; } = Icons.Magnify;
 
 	public ShowcaseWindow()
 	{
 		Label test = new("Checkbox");
 
-		Checkbox check = new("Check")
+		Checkbox check01 = new("Unchecked");
+		Checkbox check02 = new("Checked")
 		{
-			PreferredSize = new Vector2(24, 24)
-		};
-
-		check.Checked += () =>
-		{
-			BerylConsole.Log("Hello, World!");
+			IsChecked = true
 		};
 
 		Content.Children.Add(test);
-		Content.Children.Add(check);
+		Content.Children.Add(check01);
+		Content.Children.Add(check02);
 	}
 }
