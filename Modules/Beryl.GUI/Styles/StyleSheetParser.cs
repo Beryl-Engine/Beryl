@@ -3,7 +3,6 @@
 
 using System.Globalization;
 using System.Text;
-using Beryl.GUI.Layouts;
 using Beryl.Math;
 
 namespace Beryl.GUI.Styles;
@@ -46,9 +45,9 @@ internal static class StyleSheetParser
 		return rules;
 	}
 
-	private static StyleDeclarations ParseDeclarations(string text, int start, int end)
+	private static Style ParseDeclarations(string text, int start, int end)
 	{
-		var d = new StyleDeclarations();
+		var d = new Style();
 		int pos = start;
 
 		while (pos < end)
@@ -74,7 +73,7 @@ internal static class StyleSheetParser
 		return d;
 	}
 
-	private static void Apply(StyleDeclarations d, string prop, string value, string text, int pos)
+	private static void Apply(Style d, string prop, string value, string text, int pos)
 	{
 		try
 		{

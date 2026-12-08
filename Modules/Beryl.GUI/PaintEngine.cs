@@ -4,7 +4,7 @@
 using System.Collections.Immutable;
 
 using Beryl.Common;
-using Beryl.GUI.Layouts;
+using Beryl.GUI.Styles;
 using Beryl.Math;
 using Beryl.Rendering;
 using Beryl.Rendering.Resources;

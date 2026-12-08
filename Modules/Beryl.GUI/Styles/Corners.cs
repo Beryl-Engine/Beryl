@@ -1,7 +1,7 @@
 // This file is part of the Beryl Game Engine.
 // Licensed under the MIT license. (https://github.com/Beryl-Engine/Beryl/blob/main/LICENSE)
 
-namespace Beryl.GUI.Layouts;
+namespace Beryl.GUI.Styles;
 
 /// <summary>
 /// A radius for each corner of a rectangle.

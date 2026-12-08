@@ -11,9 +11,17 @@ namespace Beryl.GUI.Layouts;
 /// </summary>
 public abstract class Layout
 {
-	private readonly List<Widget> pending = [];
 	internal Widget? Owner { get; private set; }
+
+	private readonly List<Widget> pending = [];
 	protected IReadOnlyList<Widget> Widgets => Owner?.Children ?? (IReadOnlyList<Widget>)pending;
+
+
+	/// <summary> Measures the space requested by the children, excluding owner padding. </summary>
+	public abstract Vector2 Measure(Vector2 availableSize);
+
+	/// <summary> Arranges children within the supplied absolute logical content bounds. </summary>
+	public abstract void UpdateGeometry(Rect rect);
 
 	/// <summary> Adds a child to this layout's owner. </summary>
 	public virtual void Add(Widget widget)
@@ -24,6 +32,7 @@ public abstract class Layout
 			pending.Add(widget);
 	}
 
+	/// <summary> Removes a child from this layout's owner. </summary>
 	public virtual void Remove(Widget widget)
 	{
 		if (Owner != null)
@@ -55,10 +64,4 @@ public abstract class Layout
 	}
 
 	internal void Detach() => Owner = null;
-
-	/// <summary> Measures the space requested by the children, excluding owner padding. </summary>
-	public abstract Vector2 Measure(Vector2 availableSize);
-
-	/// <summary> Arranges children within the supplied absolute logical content bounds. </summary>
-	public abstract void UpdateGeometry(Rect rect);
 }

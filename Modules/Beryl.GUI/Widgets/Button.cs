@@ -8,6 +8,7 @@ namespace Beryl.GUI.Widgets;
 
 public class Button : Widget
 {
+	/// <summary> The text to draw on this <see cref="Button"/>. </summary>
 	public string Text { get; set; } = string.Empty;
 
 	public bool IsHovered { get; private set; }

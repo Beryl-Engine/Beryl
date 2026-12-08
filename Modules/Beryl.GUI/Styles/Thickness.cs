@@ -3,7 +3,7 @@
 
 using Beryl.Math;
 
-namespace Beryl.GUI.Layouts;
+namespace Beryl.GUI.Styles;
 
 public readonly record struct Thickness(float Left, float Top, float Right, float Bottom)
 {

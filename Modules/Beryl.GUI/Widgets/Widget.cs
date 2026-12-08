@@ -46,11 +46,8 @@ public class Widget
 	/// <summary> The <see cref="Styles.StyleSheet"/> override for this <see cref="Widget"/> and it's children. </summary>
 	public StyleSheet? StyleSheet { get; set; }
 
-	/// <summary> Per-instance style overrides. </summary>
-	public StyleDeclarations StyleOverrides { get; } = new();
-
-	/// <summary> The final cascaded styling for this <see cref="Widget"/>. </summary>
-	protected ComputedStyle Style { get; private set; } = ComputedStyle.Default;
+	/// <summary> The styling for this <see cref="Widget"/>. </summary>
+	public Style Style { get; } = new();
 
 	public Vector2 MinimumSize { get; set; }
 	public Vector2 PreferredSize { get; set; }
@@ -154,7 +151,7 @@ public class Widget
 		if (StyleSheet != null)
 			sheets.Add(StyleSheet);
 
-		var merged = new StyleDeclarations();
+		var computed = new Style();
 		foreach (var sheet in sheets)
 		{
 			foreach (var rule in sheet.Rules)
@@ -165,13 +162,11 @@ public class Widget
 					selectorType = Type.GetType(rule.Selector);
 
 				if (selectorType != null && selectorType.IsAssignableFrom(GetType()))
-					merged = rule.Declarations.Over(merged);
+					computed = rule.Declarations.Over(computed);
 			}
 		}
 
-		merged = StyleOverrides.Over(merged);
-
-		Style = ComputedStyle.From(merged);
+		Style.SetComputed(computed);
 
 		foreach (var child in Children)
 			child.ResolveStyleTree(sheets);
