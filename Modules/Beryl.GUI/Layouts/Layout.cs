@@ -18,7 +18,7 @@ public abstract class Layout
 
 
 	/// <summary> Measures the space requested by the children, excluding owner padding. </summary>
-	public abstract Vector2 Measure(Vector2 availableSize);
+	public abstract SizeRequest Measure(Vector2 availableSize);
 
 	/// <summary> Arranges children within the supplied absolute logical content bounds. </summary>
 	public abstract void UpdateGeometry(Rect rect);

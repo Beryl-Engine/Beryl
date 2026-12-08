@@ -45,6 +45,18 @@ public struct Vector2 : IEquatable<Vector2>
 	/// <summary> Returns a normalized version of the <see cref="Vector2"/>. </summary>
 	public static Vector2 Normalize(Vector2 v) => v.Normalize();
 
+	/// <summary> Returns a vector containing the component-wise minimum of the two vectors. </summary>
+	/// <remarks> This calls into <see cref="Mathematics.Min{T}(T, T)"/>. </remarks>
+	public static Vector2 Min(Vector2 a, Vector2 b) => new(Mathematics.Min(a.X, b.X), Mathematics.Min(a.Y, b.Y));
+
+	/// <summary> Returns a vector containing the component-wise maximum of the two vectors. </summary>
+	/// <remarks> This calls into <see cref="Mathematics.Max{T}(T, T)"/>. </remarks>
+	public static Vector2 Max(Vector2 a, Vector2 b) => new(Mathematics.Max(a.X, b.X), Mathematics.Max(a.Y, b.Y));
+
+	/// <summary> Restricts each component to the inclusive range defined by the minimum and maximum vectors. </summary>
+	/// <remarks> This calls into <see cref="Mathematics.Clamp{T}(T, T, T)"/>. </remarks>
+	public static Vector2 Clamp(Vector2 value, Vector2 min, Vector2 max) => new(Mathematics.Clamp(value.X, min.X, max.X), Mathematics.Clamp(value.Y, min.Y, max.Y));
+
 	/// <summary> Rotates a vector by the specified angle (in radians). </summary>
 	public static Vector2 Rotate(Vector2 vector, float radians)
 	{

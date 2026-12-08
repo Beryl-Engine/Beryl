@@ -17,8 +17,8 @@ public class Widget
 	/// <summary> The parent <see cref="Widget"/>. </summary>
 	public Widget? Parent { get; internal set; }
 
-	/// <summary> Requested local bounds in logical units. </summary>
-	public Rect Rect { get; set; }
+	/// <summary> Optional local offset used when the parent has no <see cref="Layout"/>. </summary>
+	public Vector2 Offset { get; set; }
 
 	/// <summary> The bounds produced by the <see cref="Layout"/>. </summary>
 	public Rect Bounds { get; private set; }
@@ -46,13 +46,23 @@ public class Widget
 	/// <summary> The <see cref="Styles.StyleSheet"/> override for this <see cref="Widget"/> and it's children. </summary>
 	public StyleSheet? StyleSheet { get; set; }
 
-	/// <summary> The styling for this <see cref="Widget"/>. </summary>
+	/// <summary> The styling for this specific <see cref="Widget"/>. </summary>
 	public Style Style { get; } = new();
 
 	public Vector2 MinimumSize { get; set; }
 	public Vector2 PreferredSize { get; set; }
-	public Vector2 MaximumSize { get; set; } = new(float.PositiveInfinity, float.PositiveInfinity);
-	public Vector2 DesiredSize { get; private set; }
+	public Vector2 MaximumSize { get; set; } = SizeRequest.Infinite;
+
+	public SizePolicy HorizontalSizePolicy { get; set; } = SizePolicy.Preferred;
+	public SizePolicy VerticalSizePolicy { get; set; } = SizePolicy.Preferred;
+
+	public Vector2 Stretch { get; set; } = Vector2.One;
+
+	/// <summary> The measured minimum, preferred and maximum size of this <see cref="Widget"/>. </summary>
+	public SizeRequest MeasuredSize { get; private set; }
+
+	/// <summary> The measured preferred size of this <see cref="Widget"/>. </summary>
+	public Vector2 DesiredSize => MeasuredSize.Preferred;
 
 	/// <summary> The <see cref="Layouts.Layout"/> that drives <see cref="Widget"/> positioning and sizing. </summary>
 	public Layout? Layout
@@ -79,30 +89,43 @@ public class Widget
 	/// <summary> Called when the <see cref="Widget"/> requests a draw. </summary>
 	public virtual void Draw(PaintEngine pEngine) => pEngine.DrawRoundedRect(Bounds, Style.BackgroundColor, Style.Radius);
 
-	/// <summary> Computes the desired size. </summary>
+	/// <summary> Computes the size requested by this <see cref="Widget"/>. </summary>
 	public void Measure(Vector2 availableSize)
 	{
-		Vector2 inner = new(Mathematics.Max(0, availableSize.X - Style.Padding.Size.X), Mathematics.Max(0, availableSize.Y - Style.Padding.Size.Y));
-		Vector2 content = MeasureContent(inner);
+		ValidateSizeLimits();
+
+		Vector2 padding = Style.Padding.Size;
+		Vector2 inner = Vector2.Max(Vector2.Zero, availableSize - padding);
+
+		SizeRequest request = MeasureContent(inner);
 
 		if (Layout != null)
 		{
-			var layoutSize = Layout.Measure(inner);
-			content = new(Mathematics.Max(content.X, layoutSize.X), Mathematics.Max(content.Y, layoutSize.Y));
+			request = SizeRequest.Combine(request, Layout.Measure(inner));
 		}
 		else
 		{
-			foreach (var child in Children)
+			foreach (Widget child in Children)
 			{
 				child.Measure(inner);
-				content = new(Mathematics.Max(content.X, child.Rect.Position.X + child.DesiredSize.X), Mathematics.Max(content.Y, child.Rect.Position.Y + child.DesiredSize.Y));
+
+				Vector2 offset = Vector2.Max(child.Offset, Vector2.Zero);
+				request = SizeRequest.Combine(request, new SizeRequest(
+					offset + child.MeasuredSize.Minimum,
+					offset + child.MeasuredSize.Preferred,
+					SizeRequest.Infinite));
 			}
 		}
 
-		DesiredSize = Constrain(new(Mathematics.Max(Mathematics.Max(PreferredSize.X, Rect.Size.X), content.X + Style.Padding.Size.X), Mathematics.Max(Mathematics.Max(PreferredSize.Y, Rect.Size.Y), content.Y + Style.Padding.Size.Y)));
+		request = request.Inflate(padding);
+		request = new SizeRequest(Vector2.Max(request.Minimum, MinimumSize), Vector2.Max(request.Preferred, PreferredSize), Vector2.Min(request.Maximum, MaximumSize));
+		request = request.Clamp().ApplyPolicy(HorizontalSizePolicy, VerticalSizePolicy);
+
+		MeasuredSize = request.Clamp();
 	}
 
-	protected virtual Vector2 MeasureContent(Vector2 availableSize) => Vector2.Zero;
+	/// <summary> Measures the content of this <see cref="Widget"/>, excluding padding. </summary>
+	protected virtual SizeRequest MeasureContent(Vector2 availableSize) => SizeRequest.Empty;
 
 	/// <summary> Assigns bounds and recursively arranges children. </summary>
 	public void Arrange(Rect bounds)
@@ -116,20 +139,21 @@ public class Widget
 		}
 		else
 		{
-			foreach (var child in Children)
+			foreach (Widget child in Children)
 			{
-				child.Arrange(new(content.Position.X + child.Rect.Position.X, content.Position.Y + child.Rect.Position.Y,
-					child.DesiredSize.X, child.DesiredSize.Y));
+				child.Arrange(new Rect(
+					content.Position.X + child.Offset.X,
+					content.Position.Y + child.Offset.Y,
+					child.MeasuredSize.Preferred.X,
+					child.MeasuredSize.Preferred.Y));
 			}
 		}
 	}
 
-	internal Vector2 Constrain(Vector2 size)
+	private void ValidateSizeLimits()
 	{
 		if (!float.IsFinite(MinimumSize.X) || !float.IsFinite(MinimumSize.Y) || MinimumSize.X < 0 || MinimumSize.Y < 0 || float.IsNaN(MaximumSize.X) || float.IsNaN(MaximumSize.Y) || MaximumSize.X < MinimumSize.X || MaximumSize.Y < MinimumSize.Y)
 			throw new InvalidOperationException("Widget size limits must be nonnegative and maximum must be at least minimum.");
-
-		return new(System.Math.Clamp(size.X, MinimumSize.X, MaximumSize.X), System.Math.Clamp(size.Y, MinimumSize.Y, MaximumSize.Y));
 	}
 
 	internal void UpdateTree()

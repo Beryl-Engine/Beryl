@@ -20,7 +20,12 @@ public class GUIModule : BaseModule
 
 	/// <summary> The root widget. </summary>
 	/// <remarks> This is invisible and fills the entire viewport. </remarks>
-	public Widget RootWidget { get; set; } = new() { Layout = new AnchorLayout(AnchorLayout.AnchorPoint.Center) };
+	public Widget RootWidget { get; set; } = new()
+	{
+		Layout = new AnchorLayout(AnchorLayout.AnchorPoint.Center),
+		HorizontalSizePolicy = SizePolicy.Ignored,
+		VerticalSizePolicy = SizePolicy.Ignored
+	};
 
 	/// <summary> User scale applied in addition to the window's DPI scaling. </summary>
 	public float UIScale { get; set; } = 1;

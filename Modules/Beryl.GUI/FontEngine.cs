@@ -12,7 +12,7 @@ internal static class FontEngine
 {
 	private const int AtlasWidth = 512;
 	private const int AtlasHeight = 512;
-	internal const int FontSize = 32;
+	internal const int FontSize = 20;
 
 	internal const int SdfPadding = 4;
 	internal const float SdfPixelDistanceScale = 128;
@@ -22,15 +22,7 @@ internal static class FontEngine
 	private const int FirstCharacter = 32;
 	private const int LastCharacter = 126;
 
-	private sealed record GlyphBitmap(
-		uint Codepoint,
-		int Width,
-		int Height,
-		int XOffset,
-		int YOffset,
-		float Advance,
-		byte[] Bitmap
-	);
+	private sealed record GlyphBitmap(uint Codepoint, int Width, int Height, int XOffset, int YOffset, float Advance, byte[] Bitmap);
 
 	/// <summary> Loads a <see cref="Font"/> from it's byte data. </summary>
 	public static Font FromBytes(ReadOnlySpan<byte> data)

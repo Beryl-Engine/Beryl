@@ -1,6 +1,7 @@
 // This file is part of the Beryl Game Engine.
 // Licensed under the MIT license. (https://github.com/Beryl-Engine/Beryl/blob/main/LICENSE)
 
+using Beryl.GUI.Widgets;
 using Beryl.Math;
 
 namespace Beryl.GUI.Layouts;
@@ -23,13 +24,14 @@ public class AnchorLayout : Layout
 	public AnchorLayout(AnchorPoint point) => Point = point;
 
 	/// <inheritdoc/>
-	public override Vector2 Measure(Vector2 availableSize)
+	public override SizeRequest Measure(Vector2 availableSize)
 	{
-		Vector2 desired = Vector2.Zero;
-		foreach (var child in Widgets)
+		SizeRequest desired = SizeRequest.Empty;
+
+		foreach (Widget child in Widgets)
 		{
 			child.Measure(availableSize);
-			desired = new(Mathematics.Max(desired.X, child.DesiredSize.X), Mathematics.Max(desired.Y, child.DesiredSize.Y));
+			desired = SizeRequest.Union(desired, child.MeasuredSize);
 		}
 
 		return desired;
@@ -38,9 +40,17 @@ public class AnchorLayout : Layout
 	/// <inheritdoc/>
 	public override void UpdateGeometry(Rect rect)
 	{
-		foreach (var child in Widgets)
+		foreach (Widget child in Widgets)
 		{
-			var size = child.DesiredSize;
+			SizeRequest request = child.MeasuredSize;
+			Vector2 size = request.Preferred;
+
+			if (SizeRequest.Expands(child.HorizontalSizePolicy))
+				size.X = Mathematics.Clamp(rect.Size.X, request.Minimum.X, request.Maximum.X);
+
+			if (SizeRequest.Expands(child.VerticalSizePolicy))
+				size.Y = Mathematics.Clamp(rect.Size.Y, request.Minimum.Y, request.Maximum.Y);
+
 			Vector2 offset = Point switch
 			{
 				AnchorPoint.TopRight => new(rect.Size.X - size.X, 0),

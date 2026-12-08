@@ -1,6 +1,7 @@
 // This file is part of the Beryl Game Engine.
 // Licensed under the MIT license. (https://github.com/Beryl-Engine/Beryl/blob/main/LICENSE)
 
+using Beryl.GUI.Layouts;
 using Beryl.GUI.Styles;
 using Beryl.Math;
 
@@ -20,6 +21,16 @@ public class Button : Widget
 	public event Action? Unhovered;
 
 	/// <inheritdoc/>
+	protected override SizeRequest MeasureContent(Vector2 availableSize)
+	{
+		if (string.IsNullOrEmpty(Text))
+			return SizeRequest.Empty;
+
+		Rect measured = Font.Default.MeasureBounds(Text);
+		return SizeRequest.FromContent(measured.Size);
+	}
+
+	/// <inheritdoc/>
 	public override void Draw(PaintEngine pEngine)
 	{
 		base.Draw(pEngine);
@@ -32,19 +43,17 @@ public class Button : Widget
 		Font font = Font.Default;
 		Rect measured = font.MeasureBounds(Text);
 
-		float scale = Mathematics.Min(content.Size.X / measured.Size.X, content.Size.Y / measured.Size.Y);
-
 		float x = Style.TextAlign switch
 		{
-			TextAlign.Left => content.Position.X - measured.Position.X * scale,
-			TextAlign.Right => content.Position.X + content.Size.X - measured.Size.X * scale - measured.Position.X * scale,
-			TextAlign.Center => content.Position.X + (content.Size.X - measured.Size.X * scale) * 0.5f - measured.Position.X * scale,
+			TextAlign.Left => content.Position.X - measured.Position.X,
+			TextAlign.Right => content.Position.X + content.Size.X - measured.Size.X - measured.Position.X,
+			TextAlign.Center => content.Position.X + (content.Size.X - measured.Size.X) * 0.5f - measured.Position.X,
 			_ => content.Position.X
 		};
 
-		float y = content.Position.Y + (content.Size.Y - measured.Size.Y * scale) * 0.5f - measured.Position.Y * scale;
+		float y = content.Position.Y + (content.Size.Y - measured.Size.Y) * 0.5f - measured.Position.Y;
 
-		pEngine.DrawText(Text, new Vector2(x, y), Style.Color, font, font.Size * scale);
+		pEngine.DrawText(Text, new Vector2(x, y), Style.Color, font, font.Size);
 	}
 
 	/// <inheritdoc/>

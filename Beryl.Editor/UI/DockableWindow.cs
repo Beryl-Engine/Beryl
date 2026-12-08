@@ -22,12 +22,16 @@ public abstract class DockableWindow : Widget
 
 	public DockableWindow()
 	{
-		Layout = new ListLayout(ListLayout.ListDirection.Vertical, 0);
-		Rect = new(0, 0, 300, 500);
+		Layout = new ListLayout(ListLayout.ListDirection.Vertical, 0, ListLayout.CrossAxisAlignment.Stretch);
+		PreferredSize = new(300, 500);
+		HorizontalSizePolicy = SizePolicy.Fixed;
+		VerticalSizePolicy = SizePolicy.Fixed;
 
 		Button tab = new()
 		{
-			Rect = new(0, 0, 80, 20),
+			PreferredSize = new(0, 20),
+			HorizontalSizePolicy = SizePolicy.Fixed,
+			VerticalSizePolicy = SizePolicy.Fixed,
 			Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 4, ListLayout.CrossAxisAlignment.Center)
 		};
 
@@ -35,13 +39,16 @@ public abstract class DockableWindow : Widget
 
 		TextureDisplay tabIcon = new()
 		{
-			Rect = new(0, 0, 15, 15),
+			PreferredSize = new(15, 15),
+			HorizontalSizePolicy = SizePolicy.Fixed,
+			VerticalSizePolicy = SizePolicy.Fixed,
 			Texture = Application.ResourceProvider.GetResource<Texture>(IconPath)
 		};
 
 		Label tabText = new(Name)
 		{
-			Rect = new(0, 0, 70, 10),
+			HorizontalSizePolicy = SizePolicy.Preferred,
+			VerticalSizePolicy = SizePolicy.Fixed,
 		};
 
 		tab.Children.Add(tabIcon);
@@ -49,7 +56,8 @@ public abstract class DockableWindow : Widget
 
 		Content = new()
 		{
-			Rect = new(0, 0, Rect.Size.X, Rect.Size.Y),
+			HorizontalSizePolicy = SizePolicy.Expanding,
+			VerticalSizePolicy = SizePolicy.Expanding,
 			Layout = new ListLayout(ListLayout.ListDirection.Vertical, 5f)
 		};
 

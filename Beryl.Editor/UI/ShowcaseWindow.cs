@@ -17,7 +17,7 @@ internal sealed class ShowcaseWindow : DockableWindow
 	{
 		Label test = new("Hello, World!")
 		{
-			Rect = new(0, 0, 100, 14)
+			PreferredSize = new(100, 14)
 		};
 
 		Content.Children.Add(test);
