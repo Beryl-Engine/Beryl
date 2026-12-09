@@ -29,6 +29,7 @@ internal static class FontEngine
 	{
 		var font = new STBFont(data.ToArray()); // Anyway to not allocate array here?
 		float scale = font.ScaleForPixelHeight(FontSize);
+		font.GetFontVMetrics(out int ascent, out int descent, out int lineGap);
 
 		float pixelDistanceScale = SdfPixelDistanceScale / SdfPadding;
 		byte onEdgeValue = 128;
@@ -117,7 +118,7 @@ internal static class FontEngine
 
 		Texture atlas = new(AtlasWidth, AtlasHeight, TextureFormat.R8, pixels, sampler);
 
-		var result = new Font(atlas, FontSize, SdfPadding, pixelDistanceScale);
+		var result = new Font(atlas, FontSize, SdfPadding, pixelDistanceScale, ascent * scale, descent * scale, lineGap * scale);
 		foreach (var glyph in glyphs)
 			result.Glyphs.Add(glyph.Key, glyph.Value);
 
