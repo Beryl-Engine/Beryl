@@ -19,7 +19,7 @@
     <None Update="Assets\Defaults\DefaultStyle.bss">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Assets\Defaults\Poppins-Regular.ttf">
+    <None Update="Assets\Defaults\Inter-Variable.ttf">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="Assets\Defaults\Rect.slang">

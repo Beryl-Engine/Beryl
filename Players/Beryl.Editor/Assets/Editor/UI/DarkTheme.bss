@@ -32,11 +32,6 @@ DockableWindow #tab
 	radius: 4 4 0 0;
 }
 
-DockableWindow #tab Label
-{
-	font-weight: bold;
-}
-
 DockableWindow #content
 {
 	padding: 7;

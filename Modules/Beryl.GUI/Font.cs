@@ -42,7 +42,7 @@ public class Font : Resource
 	public float DistanceFieldScale { get; }
 
 	/// <summary> Default engine <see cref="Font"/>. </summary>
-	public static Font Default { get; } = Application.ResourceProvider.GetResource<Font>("Assets/Defaults/Poppins-Regular.ttf") ?? new Font(new Texture(0, 0, TextureFormat.R8), 32, 0, 0, 0, 0);
+	public static Font Default { get; } = Application.ResourceProvider.GetResource<Font>("Assets/Defaults/Inter-Variable.ttf") ?? new Font(new Texture(0, 0, TextureFormat.R8), 32, 0, 0, 0, 0);
 
 	internal Font(Texture atlas, int size, int padding, float distanceFieldScale, float ascent = 0, float descent = 0, float lineGap = 0)
 	{
