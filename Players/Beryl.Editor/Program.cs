@@ -58,10 +58,10 @@ internal sealed class Program
 				Button maximizeButton = new() { Children = { new TextureDisplay(Icons.WindowMaximize) { PreferredSize = new(iconSize, iconSize) } } };
 				maximizeButton.Pressed += () =>
 				{
-					if (Application.Window.InternalWindow.WindowState == Silk.NET.Windowing.WindowState.Fullscreen)
+					if (Application.Window.InternalWindow.WindowState == Silk.NET.Windowing.WindowState.Maximized)
 						Application.Window.InternalWindow.WindowState = Silk.NET.Windowing.WindowState.Normal;
 					else
-						Application.Window.InternalWindow.WindowState = Silk.NET.Windowing.WindowState.Fullscreen;
+						Application.Window.InternalWindow.WindowState = Silk.NET.Windowing.WindowState.Maximized;
 				};
 
 

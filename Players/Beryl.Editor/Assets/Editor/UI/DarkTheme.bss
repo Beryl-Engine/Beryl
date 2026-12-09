@@ -22,8 +22,21 @@ TextureDisplay
 DockableWindow
 {
 	background-color: #1a1a1c;
-	padding: 3;
+	padding: 4;
 	radius: 4;
+}
+
+DockableWindow #tab
+{
+	padding: 12 5;
+	radius: 4 4 0 0;
+}
+
+DockableWindow #content
+{
+	padding: 7;
+	radius: 0 4 4 4;
+	background-color: #2b2c2f;
 }
 
 Checkbox #toggle
@@ -42,8 +55,8 @@ Checkbox #indicator
 
 #toolbar 
 {
-	background-color: #000;
-	padding: 4;
+	background-color: #1a1a1c;
+	padding: 8 0;
 }
 
 #toolbar button

@@ -3,8 +3,6 @@
 
 using Beryl.GUI.Layouts;
 using Beryl.GUI.Widgets;
-using Beryl.GUI.Styles;
-using Beryl.Math;
 using Beryl.Rendering.Resources;
 
 namespace Beryl.Editor.UI;
@@ -32,6 +30,7 @@ public abstract class DockableWindow : Widget
 
 		Button tab = new(TabName)
 		{
+			Name = "tab",
 			PreferredSize = new(0, 20),
 			HorizontalSizePolicy = SizePolicy.Fixed,
 			VerticalSizePolicy = SizePolicy.Fixed,
@@ -40,9 +39,6 @@ public abstract class DockableWindow : Widget
 				VerticalAlignment = ListLayout.AxisAlignment.Center
 			}
 		};
-
-		tab.Style.Padding = new Thickness(12, 5);
-		tab.Style.Radius = new Corners(4, 4, 0, 0);
 
 		TextureDisplay tabIcon = new()
 		{
@@ -56,14 +52,11 @@ public abstract class DockableWindow : Widget
 
 		Content = new()
 		{
+			Name = "content",
 			HorizontalSizePolicy = SizePolicy.Expanding,
 			VerticalSizePolicy = SizePolicy.Expanding,
 			Layout = new ListLayout(ListLayout.ListDirection.Vertical, 5f)
 		};
-
-		Content.Style.Padding = new Thickness(7);
-		Content.Style.Radius = new Corners(0, 4, 4, 4);
-		Content.Style.BackgroundColor = Color.FromHex("#2b2c2f");
 
 		Children.Add(tab);
 		Children.Add(Content);
