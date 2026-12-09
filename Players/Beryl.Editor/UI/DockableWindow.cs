@@ -21,7 +21,11 @@ public abstract class DockableWindow : Widget
 
 	public DockableWindow()
 	{
-		Layout = new ListLayout(ListLayout.ListDirection.Vertical, 0, ListLayout.AxisAlignment.Stretch);
+		Layout = new ListLayout(ListLayout.ListDirection.Vertical, 0)
+		{
+			HorizontalAlignment = ListLayout.AxisAlignment.Stretch
+		};
+
 		PreferredSize = new(300, 500);
 		HorizontalSizePolicy = SizePolicy.Fixed;
 		VerticalSizePolicy = SizePolicy.Fixed;
@@ -31,7 +35,10 @@ public abstract class DockableWindow : Widget
 			PreferredSize = new(0, 20),
 			HorizontalSizePolicy = SizePolicy.Fixed,
 			VerticalSizePolicy = SizePolicy.Fixed,
-			Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 4, ListLayout.AxisAlignment.Center)
+			Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 4)
+			{
+				VerticalAlignment = ListLayout.AxisAlignment.Center
+			}
 		};
 
 		tab.Style.Padding = new Thickness(12, 5);

@@ -50,17 +50,55 @@ internal sealed class Program
 				ShowcaseWindow window = new();
 				window.Position = new(300, 300);
 
+				Button minimizeButton = new("-");
+				minimizeButton.Pressed += () => { Application.Window.InternalWindow.WindowState = Silk.NET.Windowing.WindowState.Minimized; };
+
+				Button fullScreenButton = new("[]");
+				fullScreenButton.Pressed += () =>
+				{
+					if (Application.Window.InternalWindow.WindowState == Silk.NET.Windowing.WindowState.Fullscreen)
+						Application.Window.InternalWindow.WindowState = Silk.NET.Windowing.WindowState.Normal;
+					else
+						Application.Window.InternalWindow.WindowState = Silk.NET.Windowing.WindowState.Fullscreen;
+				};
+
+
+				Button exitButton = new("X");
+				exitButton.Pressed += Application.Window.Close;
+
 				Widget toolbar = new()
 				{
 					Name = "toolbar",
 					PreferredSize = new(0, 30),
 					HorizontalSizePolicy = SizePolicy.Expanding,
+					Layout = new ListLayout(ListLayout.ListDirection.Horizontal),
 
 					Children =
 					{
+						// Toolbar Buttons
 						new Widget()
 						{
-							Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 5f, ListLayout.AxisAlignment.Start)
+							Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 5f) { HorizontalAlignment = ListLayout.AxisAlignment.Start, VerticalAlignment = ListLayout.AxisAlignment.Center },
+							HorizontalSizePolicy = SizePolicy.Expanding,
+							Children =
+							{
+								new Button("File"),
+								new Button("Edit"),
+								new Button("Project")
+							}
+						},
+
+						// Window Buttons
+						new Widget()
+						{
+							Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 2f) { HorizontalAlignment = ListLayout.AxisAlignment.End, VerticalAlignment = ListLayout.AxisAlignment.Center },
+							HorizontalSizePolicy = SizePolicy.Expanding,
+							Children =
+							{
+								minimizeButton,
+								fullScreenButton,
+								exitButton
+							}
 						}
 					}
 				};
@@ -68,6 +106,8 @@ internal sealed class Program
 				gui.RootWidget.StyleSheet = Application.ResourceProvider.GetResource<StyleSheet>("Assets/Editor/UI/DarkTheme.bss");
 				gui.RootWidget.Children.Add(window);
 				gui.RootWidget.Children.Add(toolbar);
+
+				Application.Window.InternalWindow.WindowBorder = Silk.NET.Windowing.WindowBorder.Hidden;
 			}
 
 			ModuleManager.GetModule<SceneModule>()?.CurrentScene.StartAll();

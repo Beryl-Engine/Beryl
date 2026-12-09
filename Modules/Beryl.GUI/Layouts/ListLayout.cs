@@ -25,18 +25,20 @@ public class ListLayout : Layout
 	/// <summary> The direction to grow the list in. </summary>
 	public ListDirection Direction { get; set; }
 
-	/// <summary> How children are aligned along the cross axis. </summary>
-	public AxisAlignment Alignment { get; set; }
+	/// <summary> How children are aligned along the horizontal axis. </summary>
+	public AxisAlignment HorizontalAlignment { get; set; } = AxisAlignment.Start;
+
+	/// <summary> How children are aligned along the vertical axis. </summary>
+	public AxisAlignment VerticalAlignment { get; set; } = AxisAlignment.Start;
 
 	/// <summary> The spacing between children. </summary>
 	public float Spacing { get; set; }
 
 	public ListLayout() { }
-	public ListLayout(ListDirection direction, float spacing, AxisAlignment aligment = AxisAlignment.Start)
+	public ListLayout(ListDirection direction, float spacing = 0)
 	{
 		Direction = direction;
 		Spacing = spacing;
-		Alignment = aligment;
 	}
 
 	/// <inheritdoc/>
@@ -118,15 +120,27 @@ public class ListLayout : Layout
 			Shrink(-delta, sizes, Widgets, MainMinimum, MainStretch);
 
 		float crossAvailable = vertical ? rect.Size.X : rect.Size.Y;
-		float offset = 0;
+		float mainOffset = 0;
+
+		AxisAlignment mainAlignment = vertical ? VerticalAlignment : HorizontalAlignment;
+		AxisAlignment crossAlignment = vertical ? HorizontalAlignment : VerticalAlignment;
+
+		float mainAvailable = vertical ? rect.Size.Y : rect.Size.X;
+		float totalMain = sizes.Sum() + Spacing * (count - 1);
+		float mainStart = mainAlignment switch
+		{
+			AxisAlignment.Center => (mainAvailable - totalMain) * 0.5f,
+			AxisAlignment.End => mainAvailable - totalMain,
+			_ => 0
+		};
 
 		for (int i = 0; i < count; i++)
 		{
 			Widget child = Widgets[i];
 
-			float crossSize = Alignment == AxisAlignment.Stretch ? Mathematics.Clamp(crossAvailable, CrossMinimum(child), CrossMaximum(child)) : Mathematics.Clamp(CrossPreferred(child), CrossMinimum(child), CrossMaximum(child));
+			float crossSize = crossAlignment == AxisAlignment.Stretch ? Mathematics.Clamp(crossAvailable, CrossMinimum(child), CrossMaximum(child)) : Mathematics.Clamp(CrossPreferred(child), CrossMinimum(child), CrossMaximum(child));
 
-			float crossOffset = Alignment switch
+			float crossOffset = crossAlignment switch
 			{
 				AxisAlignment.Center => (crossAvailable - crossSize) * 0.5f,
 				AxisAlignment.End => crossAvailable - crossSize,
@@ -135,13 +149,13 @@ public class ListLayout : Layout
 
 			if (vertical)
 			{
-				child.Arrange(new Rect(rect.Position.X + crossOffset, rect.Position.Y + offset, crossSize, sizes[i]));
-				offset += sizes[i] + Spacing;
+				child.Arrange(new Rect(rect.Position.X + crossOffset, rect.Position.Y + mainStart + mainOffset, crossSize, sizes[i]));
+				mainOffset += sizes[i] + Spacing;
 			}
 			else
 			{
-				child.Arrange(new Rect(rect.Position.X + offset, rect.Position.Y + crossOffset, sizes[i], crossSize));
-				offset += sizes[i] + Spacing;
+				child.Arrange(new Rect(rect.Position.X + mainStart + mainOffset, rect.Position.Y + crossOffset, sizes[i], crossSize));
+				mainOffset += sizes[i] + Spacing;
 			}
 		}
 	}
