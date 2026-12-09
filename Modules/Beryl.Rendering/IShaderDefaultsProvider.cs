@@ -6,6 +6,7 @@ using Beryl.Math;
 using Beryl.Rendering.Components;
 using Beryl.Rendering.Resources;
 using Beryl.RHI;
+using System.Runtime.InteropServices;
 
 namespace Beryl.Rendering;
 
@@ -28,6 +29,16 @@ public class ShaderDefaultsProvider : IShaderDefaultsProvider
 {
 	private Matrix4x4 ClipCorrectionMatrix => (ModuleManager.GetModule<RenderingModule>()!.Device.Features & DeviceFeatures.ClipSpaceYInverted) != 0 ? Matrix4x4.CreateScale(1, -1, 1) : Matrix4x4.Identity;
 
+	[StructLayout(LayoutKind.Explicit, Size = 32)]
+	private struct Light
+	{
+		[FieldOffset(0)]
+		public Vector3 Position;
+
+		[FieldOffset(16)]
+		public Vector3 Color;
+	}
+
 	/// <inheritdoc/>
 	public ReadOnlySpan<byte> GetCameraBuffer(Camera camera)
 	{
@@ -44,6 +55,11 @@ public class ShaderDefaultsProvider : IShaderDefaultsProvider
 	{
 		using var objectBuffer = GPUBufferPool.Shared.RentAuto();
 		objectBuffer.Object.AddMatrix4x4(transform);
+
+		Span<Light> lights = stackalloc Light[8];
+		lights[0] = new Light() { Position = new(0, 1, 0), Color = new(1, 1, 1) };
+		objectBuffer.Object.AddSpan(lights);
+
 		return objectBuffer.Object.Data;
 	}
 
@@ -55,3 +71,4 @@ public class ShaderDefaultsProvider : IShaderDefaultsProvider
 		return materialBuffer.Object.Data;
 	}
 }
+

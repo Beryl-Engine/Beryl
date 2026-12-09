@@ -139,9 +139,13 @@ public sealed class GPUBuffer
 	}
 
 	/// <summary> Writes a <see cref="ReadOnlySpan{T}"/> of <see langword="unmanaged"/> values to the buffer with the given size and alignment. </summary>
-	public void AddSpan<T>(ReadOnlySpan<T> values, int baseAlign) where T : unmanaged
+	public void AddSpan<T>(ReadOnlySpan<T> values, int baseAlign = 0) where T : unmanaged
 	{
-		int size = values.Length * Unsafe.SizeOf<T>(); // Much faster than Marshal.SizeOf
+		int typeSize = Unsafe.SizeOf<T>();// Much faster than Marshal.SizeOf
+		int size = values.Length * typeSize;
+
+		if (baseAlign <= 0)
+			baseAlign = typeSize;
 
 		EnsurePacking(size, baseAlign);
 		EnsureCapacity(offset + size);

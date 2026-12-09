@@ -28,7 +28,7 @@ public class Material : Resource
 
 	static Material()
 	{
-		Shader? def = Application.ResourceProvider.GetResource<Shader>("Assets/Defaults/DummyLit.slang");
+		Shader? def = Application.ResourceProvider.GetResource<Shader>("Assets/Defaults/Lit.slang");
 		if (def == null)
 		{
 			Default = new Material(new Shader(""));

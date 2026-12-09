@@ -27,7 +27,10 @@
     <None Update="Assets\Beryl\Attributes.slang">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Assets\Defaults\DummyLit.slang">
+    <None Update="Assets\Beryl\Lighting\BlinnPhong.slang">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="Assets\Defaults\Lit.slang">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="Assets\Defaults\Sky.slang">

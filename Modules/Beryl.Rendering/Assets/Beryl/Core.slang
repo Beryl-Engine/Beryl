@@ -20,6 +20,16 @@ public ParameterBlock<CameraData> Camera;
 public struct ObjectData
 {
     public float4x4 ModelMatrix;
+
+    /// @brief All lights that are determined to affect this object.
+    /// @remark This is not all lights in the world, but rather all lights that the engine determines to be capable of affecting this specific object.
+    public Light[8] Lights;
+};
+
+public struct Light
+{
+    public float3 Position;
+    public float3 Color;
 };
 
 /// @brief Information about the object being rendered.

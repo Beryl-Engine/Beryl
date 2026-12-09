@@ -31,7 +31,8 @@ public sealed class ShaderParameter
 		Float,
 		Matrix,
 		Vector,
-		SampledTexture2D
+		SampledTexture2D,
+		Array
 	}
 
 	public string Name { get; }
