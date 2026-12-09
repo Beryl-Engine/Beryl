@@ -50,11 +50,13 @@ internal sealed class Program
 				ShowcaseWindow window = new();
 				window.Position = new(300, 300);
 
-				Button minimizeButton = new("-");
+				const int iconSize = 18;
+
+				Button minimizeButton = new() { Children = { new TextureDisplay(Icons.WindowMinimize) { PreferredSize = new(iconSize, iconSize) } } };
 				minimizeButton.Pressed += () => { Application.Window.InternalWindow.WindowState = Silk.NET.Windowing.WindowState.Minimized; };
 
-				Button fullScreenButton = new("[]");
-				fullScreenButton.Pressed += () =>
+				Button maximizeButton = new() { Children = { new TextureDisplay(Icons.WindowMaximize) { PreferredSize = new(iconSize, iconSize) } } };
+				maximizeButton.Pressed += () =>
 				{
 					if (Application.Window.InternalWindow.WindowState == Silk.NET.Windowing.WindowState.Fullscreen)
 						Application.Window.InternalWindow.WindowState = Silk.NET.Windowing.WindowState.Normal;
@@ -63,13 +65,14 @@ internal sealed class Program
 				};
 
 
-				Button exitButton = new("X");
+				Button exitButton = new() { Children = { new TextureDisplay(Icons.WindowClose) { PreferredSize = new(iconSize, iconSize) } } };
 				exitButton.Pressed += Application.Window.Close;
 
 				Widget toolbar = new()
 				{
 					Name = "toolbar",
 					PreferredSize = new(0, 30),
+					VerticalSizePolicy = SizePolicy.Fixed,
 					HorizontalSizePolicy = SizePolicy.Expanding,
 					Layout = new ListLayout(ListLayout.ListDirection.Horizontal),
 
@@ -96,7 +99,7 @@ internal sealed class Program
 							Children =
 							{
 								minimizeButton,
-								fullScreenButton,
+								maximizeButton,
 								exitButton
 							}
 						}

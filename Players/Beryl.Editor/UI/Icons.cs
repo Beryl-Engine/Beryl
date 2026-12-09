@@ -14,4 +14,8 @@ public static class Icons
 	public static Texture Get(string name) => Application.ResourceProvider.GetResource<Texture>($"Assets/Editor/Icons/{name}") ?? Texture.White;
 
 	public static Texture Magnify { get; } = Get("magnify.png");
+
+	public static Texture WindowMinimize { get; } = Get("minimize.png");
+	public static Texture WindowMaximize { get; } = Get("maximize.png");
+	public static Texture WindowClose { get; } = Get("close.png");
 }

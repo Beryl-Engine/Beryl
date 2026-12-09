@@ -13,6 +13,9 @@ public class TextureDisplay : Widget
 	/// <summary> The <see cref="Texture"/> to display. </summary>
 	public Texture? Texture { get; set; }
 
+	public TextureDisplay() { }
+	public TextureDisplay(Texture? texture) => Texture = texture;
+
 	/// <inheritdoc/>
 	public override void Draw(PaintEngine pEngine)
 	{
