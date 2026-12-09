@@ -73,3 +73,9 @@ Checkbox #indicator
 {
 	font-weight: bold;
 }
+
+#statusbar
+{
+	padding: 8;
+	background-color: #1a1a1c;
+}

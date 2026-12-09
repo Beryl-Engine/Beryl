@@ -12,7 +12,7 @@ internal static class FontEngine
 {
 	private const int AtlasWidth = 512;
 	private const int AtlasHeight = 512;
-	internal const int FontSize = 20;
+	internal const int FontSize = 18;
 
 	internal const int SdfPadding = 4;
 	internal const float SdfPixelDistanceScale = 128;

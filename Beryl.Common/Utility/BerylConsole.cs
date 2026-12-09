@@ -16,6 +16,8 @@ public static class BerylConsole
 	// Allie 15/07/26:
 	// TODO: Someone else should have a look over the task shenanigans of this class, im not too familiar with them so there might be some dumb decisions.
 
+	public static event Action<ReadOnlySpan<char>, ConsoleColor>? Logged;
+
 	private readonly record struct LogMessage(IMemoryOwner<char> Owner, int Length, ConsoleColor Color, TextWriter Writer);
 
 	private static readonly Channel<LogMessage> logChannel = Channel.CreateUnbounded<LogMessage>(new UnboundedChannelOptions
@@ -53,6 +55,8 @@ public static class BerylConsole
 		IMemoryOwner<char> owner = MemoryPool<char>.Shared.Rent(message.Length);
 		message.CopyTo(owner.Memory.Span);
 		logChannel.Writer.TryWrite(new LogMessage(owner, message.Length, color, writer));
+
+		Logged?.Invoke(message, color);
 	}
 
 	/// <summary> Output an exception. </summary>

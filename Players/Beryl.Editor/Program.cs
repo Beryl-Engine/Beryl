@@ -107,9 +107,20 @@ internal sealed class Program
 					}
 				};
 
+				Widget bottomAnchor = new()
+				{
+					VerticalSizePolicy = SizePolicy.Expanding,
+					HorizontalSizePolicy = SizePolicy.Expanding,
+					Layout = new AnchorLayout(AnchorLayout.AnchorPoint.BottomLeft),
+				};
+
+
+				bottomAnchor.Children.Add(new StatusBar());
+
 				gui.RootWidget.StyleSheet = Application.ResourceProvider.GetResource<StyleSheet>("Assets/Editor/UI/DarkTheme.bss");
 				gui.RootWidget.Children.Add(window);
 				gui.RootWidget.Children.Add(toolbar);
+				gui.RootWidget.Children.Add(bottomAnchor);
 
 				Application.Window.InternalWindow.WindowBorder = Silk.NET.Windowing.WindowBorder.Hidden;
 			}
