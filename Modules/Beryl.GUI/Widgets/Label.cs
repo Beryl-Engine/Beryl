@@ -48,6 +48,6 @@ public class Label : Widget
 
 		float y = content.Position.Y + (content.Size.Y - layout.Size.Y) * 0.5f - layout.Position.Y;
 
-		pEngine.DrawText(Text, new Vector2(x, y), Style.Color, font, font.Size);
+		pEngine.DrawText(Text, new Vector2(x, y), Style.Color, font, font.Size, Style.FontWeight);
 	}
 }

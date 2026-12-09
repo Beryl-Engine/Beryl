@@ -16,12 +16,13 @@ internal sealed class ShowcaseWindow : DockableWindow
 
 	public ShowcaseWindow()
 	{
-		Label test = new("Checkbox");
+		Label checkboxTitle = new("Checkbox");
+		checkboxTitle.Style.FontWeight = GUI.Styles.FontWeight.Bold;
 
 		Checkbox check01 = new("Unchecked");
 		Checkbox check02 = new("Checked") { IsChecked = true };
 
-		Content.Children.Add(test);
+		Content.Children.Add(checkboxTitle);
 		Content.Children.Add(check01);
 		Content.Children.Add(check02);
 	}

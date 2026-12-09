@@ -103,6 +103,9 @@ internal static class StyleSheetParser
 				case "text-align":
 					d.TextAlign = ParseEnum<TextAlign>(value);
 					break;
+				case "font-weight":
+					d.FontWeight = ParseFontWeight(value);
+					break;
 				default:
 					throw new FormatException($"Unknown property '{prop}'.");
 			}
@@ -154,6 +157,21 @@ internal static class StyleSheetParser
 	private static Color ParseColor(string value) => Color.FromHex(value);
 
 	private static T ParseEnum<T>(string value) where T : Enum => (T)Enum.Parse(typeof(T), value, true);
+
+	private static FontWeight ParseFontWeight(string value)
+	{
+		string v = value.Trim().ToLowerInvariant();
+		return v switch
+		{
+			"normal" => FontWeight.Normal,
+			"bold" => FontWeight.Bold,
+			_ => int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out int numeric) ? numeric switch
+			{
+				<= 500 => FontWeight.Normal,
+				_ => FontWeight.Bold
+			} : throw new FormatException($"Invalid font weight '{value}'.")
+		};
+	}
 
 	private static Corners ParseCorners(string value)
 	{

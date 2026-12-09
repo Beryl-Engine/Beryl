@@ -87,6 +87,7 @@ internal sealed class Program
 							{
 								new Button("File"),
 								new Button("Edit"),
+								new Button("View"),
 								new Button("Project")
 							}
 						},

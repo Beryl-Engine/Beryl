@@ -105,7 +105,7 @@ public class PaintEngine
 	}
 
 	/// <summary> Queues the given text to be drawn with the specified <see cref="Font"/>. </summary>
-	public void DrawText(string text, Vector2 position, Color color, Font font, float? size = null)
+	public void DrawText(string text, Vector2 position, Color color, Font font, float? size = null, FontWeight weight = FontWeight.Normal)
 	{
 		ArgumentNullException.ThrowIfNull(font);
 
@@ -193,6 +193,9 @@ public class PaintEngine
 			float textScale = actualSize / font.Size * coordinateScale;
 			float sdfScale = 255f * textScale / font.DistanceFieldScale;
 			float sdfBias = 0.5f - 128f * textScale / font.DistanceFieldScale;
+
+			if (weight == FontWeight.Bold)
+				sdfBias += 0.2f * textScale;
 
 			material.SetProperty("SdfScale", new ShaderValue.Float(sdfScale));
 			material.SetProperty("SdfBias", new ShaderValue.Float(sdfBias));

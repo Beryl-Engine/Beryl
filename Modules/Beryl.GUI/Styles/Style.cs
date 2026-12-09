@@ -12,6 +12,12 @@ public enum TextAlign
 	Center
 }
 
+public enum FontWeight
+{
+	Normal = 400,
+	Bold = 700
+}
+
 /// <summary>
 /// The styling for a <see cref="Widgets.Widget"/>.
 /// </summary>
@@ -73,6 +79,13 @@ public sealed class Style
 		set => textAlign = value;
 	}
 
+	/// <summary> The font weight used when drawing text. </summary>
+	public FontWeight FontWeight
+	{
+		get => fontWeight ?? computed?.fontWeight ?? FontWeight.Normal;
+		set => fontWeight = value;
+	}
+
 	private Color? backgroundColor;
 	private Color? outlineColor;
 	private float? outlineWidth;
@@ -80,6 +93,7 @@ public sealed class Style
 	private Corners? radius;
 	private Thickness? padding;
 	private TextAlign? textAlign;
+	private FontWeight? fontWeight;
 	private Style? computed;
 
 	/// <summary> Replaces the stylesheet-resolved values for this <see cref="Style"/>. </summary>
@@ -94,6 +108,7 @@ public sealed class Style
 		color = color ?? weaker.color,
 		radius = radius ?? weaker.radius,
 		padding = padding ?? weaker.padding,
-		textAlign = textAlign ?? weaker.textAlign
+		textAlign = textAlign ?? weaker.textAlign,
+		fontWeight = fontWeight ?? weaker.fontWeight
 	};
 }

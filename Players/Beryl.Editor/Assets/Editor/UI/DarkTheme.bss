@@ -32,6 +32,11 @@ DockableWindow #tab
 	radius: 4 4 0 0;
 }
 
+DockableWindow #tab Label
+{
+	font-weight: bold;
+}
+
 DockableWindow #content
 {
 	padding: 7;
@@ -41,7 +46,7 @@ DockableWindow #content
 
 Checkbox #toggle
 {
-	outline: 1.5 solid #414145;
+	outline: 1 solid #414145;
 	background-color: #1a1a1c;
 	radius: 3;
 	padding: 3;
@@ -59,7 +64,12 @@ Checkbox #indicator
 	padding: 8 0;
 }
 
-#toolbar button
+#toolbar Button
 {
 	background-color: #00000000;
+}
+
+#toolbar Button Label
+{
+	font-weight: bold;
 }
