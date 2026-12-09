@@ -22,12 +22,27 @@ public sealed class Style
 {
 	private static readonly Color DefaultBackgroundColor = Color.Transparent;
 	private static readonly Color DefaultColor = Color.Black;
+	private static readonly Color DefaultOutlineColor = Color.Transparent;
 
 	/// <summary> The <see cref="Color"/> to draw the background with. </summary>
 	public Color BackgroundColor
 	{
 		get => backgroundColor ?? computed?.backgroundColor ?? DefaultBackgroundColor;
 		set => backgroundColor = value;
+	}
+
+	/// <summary> The <see cref="Color"/> to draw the outline with. </summary>
+	public Color OutlineColor
+	{
+		get => outlineColor ?? computed?.outlineColor ?? DefaultOutlineColor;
+		set => outlineColor = value;
+	}
+
+	/// <summary> The width of the solid outline. A width of zero disables the outline. </summary>
+	public float OutlineWidth
+	{
+		get => outlineWidth ?? computed?.outlineWidth ?? 0;
+		set => outlineWidth = value;
 	}
 
 	/// <summary> The <see cref="Color"/> to draw text with. </summary>
@@ -59,6 +74,8 @@ public sealed class Style
 	}
 
 	private Color? backgroundColor;
+	private Color? outlineColor;
+	private float? outlineWidth;
 	private Color? color;
 	private Corners? radius;
 	private Thickness? padding;
@@ -72,6 +89,8 @@ public sealed class Style
 	internal Style Over(Style weaker) => new()
 	{
 		backgroundColor = backgroundColor ?? weaker.backgroundColor,
+		outlineColor = outlineColor ?? weaker.outlineColor,
+		outlineWidth = outlineWidth ?? weaker.outlineWidth,
 		color = color ?? weaker.color,
 		radius = radius ?? weaker.radius,
 		padding = padding ?? weaker.padding,

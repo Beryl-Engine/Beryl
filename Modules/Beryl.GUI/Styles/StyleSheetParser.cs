@@ -82,6 +82,15 @@ internal static class StyleSheetParser
 				case "background-color":
 					d.BackgroundColor = ParseColor(value);
 					break;
+				case "outline-color":
+					d.OutlineColor = ParseColor(value);
+					break;
+				case "outline-width":
+					d.OutlineWidth = ParseFloat(value);
+					break;
+				case "outline":
+					ParseOutline(d, value);
+					break;
 				case "color":
 					d.Color = ParseColor(value);
 					break;
@@ -101,6 +110,33 @@ internal static class StyleSheetParser
 		catch (FormatException e)
 		{
 			throw Error(text, pos, e.Message);
+		}
+	}
+
+	private static void ParseOutline(Style d, string value)
+	{
+		string[] parts = value.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+		if (parts.Length == 0)
+			throw new FormatException("Outline requires a width or color.");
+
+		foreach (string part in parts)
+		{
+			if (string.Equals(part, "solid", StringComparison.OrdinalIgnoreCase))
+				continue;
+
+			if (string.Equals(part, "none", StringComparison.OrdinalIgnoreCase))
+			{
+				d.OutlineWidth = 0;
+				continue;
+			}
+
+			if (part.StartsWith('#'))
+			{
+				d.OutlineColor = ParseColor(part);
+				continue;
+			}
+
+			d.OutlineWidth = ParseFloat(part);
 		}
 	}
 

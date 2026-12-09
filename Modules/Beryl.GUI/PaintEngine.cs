@@ -27,21 +27,22 @@ public class PaintEngine
 	/// <summary> Queues the given <see cref="Rect"/> to be drawn with the specified <see cref="Color"/>. </summary>
 	public void DrawRect(Rect rect, Color color) => DrawRoundedRect(rect, color, new Corners(0));
 
-	/// <summary> Queues the given <see cref="Rect"/> to be drawn with rounded edges and with the specified <see cref="Color"/>. </summary>
+	/// <summary> Queues the given <see cref="Rect"/> to be drawn with rounded edges. </summary>
 	public void DrawRoundedRect(Rect rect, Color color, float radius) => DrawRoundedRect(rect, color, new Corners(radius));
 
-	/// <summary> Queues the given <see cref="Rect"/> to be drawn with rounded edges and with the specified <see cref="Color"/>. </summary>
-	public void DrawRoundedRect(Rect rect, Color color, Corners radius)
+	/// <summary> Queues the given <see cref="Rect"/> to be drawn with rounded edges. </summary>
+	public void DrawRoundedRect(Rect rect, Color color, Corners radius) => DrawRoundedRect(rect, color, radius, Color.Transparent, 0);
+
+	/// <summary> Queues the given <see cref="Rect"/> to be drawn with rounded edges. </summary>
+	public void DrawRoundedRect(Rect rect, Color color, Corners radius, Color outlineColor, float outlineWidth)
 	{
-		if (rect.Size.X <= 0 || rect.Size.Y <= 0 || color.A <= 0)
+		outlineWidth = float.IsFinite(outlineWidth) ? Mathematics.Max(0, outlineWidth) : 0;
+
+		if (rect.Size.X <= 0 || rect.Size.Y <= 0 || (color.A <= 0 && (outlineColor.A <= 0 || outlineWidth <= 0)))
 			return;
 
-		float max = System.MathF.Min(rect.Size.X, rect.Size.Y) * 0.5f;
-		radius = new(
-			System.Math.Clamp(radius.TopLeft, 0, max),
-			System.Math.Clamp(radius.TopRight, 0, max),
-			System.Math.Clamp(radius.BottomRight, 0, max),
-			System.Math.Clamp(radius.BottomLeft, 0, max));
+		float max = Mathematics.Min(rect.Size.X, rect.Size.Y) * 0.5f;
+		radius = new(Mathematics.Clamp(radius.TopLeft, 0, max), Mathematics.Clamp(radius.TopRight, 0, max), Mathematics.Clamp(radius.BottomRight, 0, max), Mathematics.Clamp(radius.BottomLeft, 0, max));
 
 		var viewport = Application.Window.InternalWindow.FramebufferSize;
 		if (viewport.X <= 0 || viewport.Y <= 0)
@@ -54,6 +55,8 @@ public class PaintEngine
 
 		Material material = new(rectShader);
 		material.SetProperty("Color", new ShaderValue.Vector(color.R, color.G, color.B, color.A));
+		material.SetProperty("OutlineColor", new ShaderValue.Vector(outlineColor.R, outlineColor.G, outlineColor.B, outlineColor.A));
+		material.SetProperty("OutlineWidth", new ShaderValue.Float(outlineWidth));
 		material.SetProperty("RectPosition", new ShaderValue.Vector(rect.Position.X * CoordinateScale.X, rect.Position.Y * CoordinateScale.Y));
 		material.SetProperty("RectSize", new ShaderValue.Vector(rect.Size.X * CoordinateScale.X, rect.Size.Y * CoordinateScale.Y));
 		material.SetProperty("CornerRadii", new ShaderValue.Vector(radius.TopLeft, radius.TopRight, radius.BottomRight, radius.BottomLeft));
@@ -62,6 +65,15 @@ public class PaintEngine
 
 		rendering.QueueObject(new RectRenderable(material), Matrix4x4.Identity);
 	}
+
+	/// <summary> Queues the given <see cref="Rect"/> to be drawn with rounded edges and a solid outline. </summary>
+	public void DrawRoundedRectOutline(Rect rect, Color color, Corners radius, float width) => DrawRoundedRect(rect, Color.Transparent, radius, color, width);
+
+	/// <summary> Queues the given <see cref="Rect"/> to be drawn with rounded edges and a solid outline. </summary>
+	public void DrawRoundedRectOutline(Rect rect, Color color, float radius, float width) => DrawRoundedRectOutline(rect, color, new Corners(radius), width);
+
+	/// <summary> Queues the given <see cref="Rect"/> to be drawn with a solid outline. </summary>
+	public void DrawRectOutline(Rect rect, Color color, float width) => DrawRoundedRectOutline(rect, color, new Corners(0), width);
 
 	/// <summary> Queues the given <see cref="Texture"/> to be drawn within the specified <see cref="Rect"/>. </summary>
 	public void DrawTexture(Rect rect, Texture texture)

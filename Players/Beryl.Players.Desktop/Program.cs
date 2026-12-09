@@ -40,6 +40,13 @@ internal sealed class Program
 
 			cube.RigidBody.Colliders.Add(new BoxCollider(1, 1, 1));
 
+			Mesh? sponza = Application.ResourceProvider.GetResource<Mesh>("Assets/Sponza.glb");
+			if (sponza != null)
+			{
+				Prop sponzaProp = new() { PhysicsMode = PropPhysicsMode.Static };
+				sponzaProp.Renderer.Mesh = sponza;
+			}
+
 			Shader? testCompute = Application.ResourceProvider.GetResource<Shader>("Assets/TestCompute.slang");
 			if (testCompute != null)
 			{

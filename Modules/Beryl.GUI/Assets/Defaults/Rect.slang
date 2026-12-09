@@ -29,6 +29,12 @@ SHADER_PARAMETERS(
 	[DefaultFloat4(0, 0, 0, 0)]
     float4 CornerRadii;
 
+	[DefaultFloat4(0, 0, 0, 0)]
+    float4 OutlineColor;
+
+	[DefaultFloat(0)]
+    float OutlineWidth;
+
 	[DefaultFloat2(1, 1)]
     float2 ViewportSize;
 
@@ -61,7 +67,8 @@ float4 Fragment(VertexOutput i) : SV_Target
     float radius = p.x < 0.0 ? (p.y < 0.0 ? radii.x : radii.w) : (p.y < 0.0 ? radii.y : radii.z);
     float2 q = abs(p) - size * 0.5 + radius;
     float distance = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
-    float coverage = saturate(0.5 - distance / max(fwidth(distance), 0.0001));
+    float edgeWidth = max(fwidth(distance), 0.0001);
+    float coverage = saturate(0.5 - distance / edgeWidth);
 
     if (radius <= 0.0)
         coverage = 1.0;
@@ -69,5 +76,19 @@ float4 Fragment(VertexOutput i) : SV_Target
     if (coverage <= 0.0)
         discard;
 
-    return float4(Parameters.Color.rgb, Parameters.Color.a * coverage);
+    float4 result = float4(Parameters.Color.rgb, Parameters.Color.a * coverage);
+    float outlineWidth = clamp(Parameters.OutlineWidth, 0.0, maxRadius);
+
+    if (outlineWidth > 0.0 && Parameters.OutlineColor.a > 0.0)
+    {
+        float innerCoverage = saturate(0.5 - (distance + outlineWidth) / edgeWidth);
+        float outlineCoverage = max(coverage - innerCoverage, 0.0);
+        float4 outline = float4(Parameters.OutlineColor.rgb, Parameters.OutlineColor.a * outlineCoverage);
+        float alpha = outline.a + result.a * (1.0 - outline.a);
+
+        if (alpha > 0.0)
+            result = float4((outline.rgb * outline.a + result.rgb * result.a * (1.0 - outline.a)) / alpha, alpha);
+    }
+
+    return result;
 }
