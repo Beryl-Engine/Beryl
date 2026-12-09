@@ -51,7 +51,7 @@ public class Checkbox : Widget
 	public Checkbox() : this(string.Empty) { }
 	public Checkbox(string text)
 	{
-		Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 6, ListLayout.CrossAxisAlignment.Center);
+		Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 6, ListLayout.AxisAlignment.Center);
 
 		IndicatorWidget = new Widget
 		{

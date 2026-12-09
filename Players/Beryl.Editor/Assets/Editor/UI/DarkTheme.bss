@@ -39,3 +39,8 @@ Checkbox #indicator
 	background-color: #2297f3;
 	radius: 2;
 }
+
+#toolbar 
+{
+	background-color: #000;
+}

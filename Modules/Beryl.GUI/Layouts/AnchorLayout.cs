@@ -31,7 +31,11 @@ public class AnchorLayout : Layout
 		foreach (Widget child in Widgets)
 		{
 			child.Measure(availableSize);
-			desired = SizeRequest.Union(desired, child.MeasuredSize);
+			if (!child.IsVisible)
+				continue;
+
+			Vector2 offset = Vector2.Max(child.Position, Vector2.Zero);
+			desired = SizeRequest.Union(desired, new SizeRequest(offset + child.MeasuredSize.Minimum, offset + child.MeasuredSize.Preferred, SizeRequest.Infinite));
 		}
 
 		return desired;
@@ -60,7 +64,7 @@ public class AnchorLayout : Layout
 				_ => Vector2.Zero
 			};
 
-			child.Arrange(new(rect.Position.X + offset.X, rect.Position.Y + offset.Y, size.X, size.Y));
+			child.Arrange(new(rect.Position.X + offset.X + child.Position.X, rect.Position.Y + offset.Y + child.Position.Y, size.X, size.Y));
 		}
 	}
 }

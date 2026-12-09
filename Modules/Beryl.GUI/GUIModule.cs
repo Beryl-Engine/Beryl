@@ -22,7 +22,7 @@ public class GUIModule : BaseModule
 	/// <remarks> This is invisible and fills the entire viewport. </remarks>
 	public Widget RootWidget { get; set; } = new()
 	{
-		Layout = new AnchorLayout(AnchorLayout.AnchorPoint.Center),
+		Layout = new AnchorLayout(AnchorLayout.AnchorPoint.TopLeft),
 		HorizontalSizePolicy = SizePolicy.Ignored,
 		VerticalSizePolicy = SizePolicy.Ignored
 	};

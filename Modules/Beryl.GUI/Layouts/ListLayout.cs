@@ -14,7 +14,7 @@ public class ListLayout : Layout
 		Horizontal
 	}
 
-	public enum CrossAxisAlignment
+	public enum AxisAlignment
 	{
 		Start,
 		Center,
@@ -26,13 +26,13 @@ public class ListLayout : Layout
 	public ListDirection Direction { get; set; }
 
 	/// <summary> How children are aligned along the cross axis. </summary>
-	public CrossAxisAlignment Alignment { get; set; }
+	public AxisAlignment Alignment { get; set; }
 
 	/// <summary> The spacing between children. </summary>
 	public float Spacing { get; set; }
 
 	public ListLayout() { }
-	public ListLayout(ListDirection direction, float spacing, CrossAxisAlignment aligment = CrossAxisAlignment.Start)
+	public ListLayout(ListDirection direction, float spacing, AxisAlignment aligment = AxisAlignment.Start)
 	{
 		Direction = direction;
 		Spacing = spacing;
@@ -124,12 +124,12 @@ public class ListLayout : Layout
 		{
 			Widget child = Widgets[i];
 
-			float crossSize = Alignment == CrossAxisAlignment.Stretch ? Mathematics.Clamp(crossAvailable, CrossMinimum(child), CrossMaximum(child)) : Mathematics.Clamp(CrossPreferred(child), CrossMinimum(child), CrossMaximum(child));
+			float crossSize = Alignment == AxisAlignment.Stretch ? Mathematics.Clamp(crossAvailable, CrossMinimum(child), CrossMaximum(child)) : Mathematics.Clamp(CrossPreferred(child), CrossMinimum(child), CrossMaximum(child));
 
 			float crossOffset = Alignment switch
 			{
-				CrossAxisAlignment.Center => (crossAvailable - crossSize) * 0.5f,
-				CrossAxisAlignment.End => crossAvailable - crossSize,
+				AxisAlignment.Center => (crossAvailable - crossSize) * 0.5f,
+				AxisAlignment.End => crossAvailable - crossSize,
 				_ => 0
 			};
 

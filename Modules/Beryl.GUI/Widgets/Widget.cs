@@ -23,8 +23,8 @@ public class Widget
 	/// <summary> Whether this <see cref="Widget"/> is visible and participates in layouting. </summary>
 	public bool IsVisible { get; set; } = true;
 
-	/// <summary> Optional local offset used when the parent has no <see cref="Layout"/>. </summary>
-	public Vector2 Offset { get; set; }
+	/// <summary> Local offset applied when arranging this <see cref="Widget"/>. </summary>
+	public Vector2 Position { get; set; }
 
 	/// <summary> The bounds produced by the <see cref="Layout"/>. </summary>
 	public Rect Bounds { get; private set; }
@@ -123,7 +123,7 @@ public class Widget
 				if (!child.IsVisible)
 					continue;
 
-				Vector2 offset = Vector2.Max(child.Offset, Vector2.Zero);
+				Vector2 offset = Vector2.Max(child.Position, Vector2.Zero);
 				request = SizeRequest.Combine(request, new SizeRequest(offset + child.MeasuredSize.Minimum, offset + child.MeasuredSize.Preferred, SizeRequest.Infinite));
 			}
 		}
@@ -159,8 +159,8 @@ public class Widget
 				}
 
 				child.Arrange(new Rect(
-					content.Position.X + child.Offset.X,
-					content.Position.Y + child.Offset.Y,
+					content.Position.X + child.Position.X,
+					content.Position.Y + child.Position.Y,
 					child.MeasuredSize.Preferred.X,
 					child.MeasuredSize.Preferred.Y));
 			}

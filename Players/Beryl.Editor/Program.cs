@@ -5,7 +5,9 @@ using Beryl.Audio;
 using Beryl.Common;
 using Beryl.Editor.UI;
 using Beryl.GUI;
+using Beryl.GUI.Layouts;
 using Beryl.GUI.Styles;
+using Beryl.GUI.Widgets;
 using Beryl.Input;
 using Beryl.Math;
 using Beryl.Physics;
@@ -46,9 +48,26 @@ internal sealed class Program
 			if (gui != null)
 			{
 				ShowcaseWindow window = new();
+				window.Position = new(300, 300);
+
+				Widget toolbar = new()
+				{
+					Name = "toolbar",
+					PreferredSize = new(0, 30),
+					HorizontalSizePolicy = SizePolicy.Expanding,
+
+					Children =
+					{
+						new Widget()
+						{
+							Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 5f, ListLayout.AxisAlignment.Start)
+						}
+					}
+				};
 
 				gui.RootWidget.StyleSheet = Application.ResourceProvider.GetResource<StyleSheet>("Assets/Editor/UI/DarkTheme.bss");
 				gui.RootWidget.Children.Add(window);
+				gui.RootWidget.Children.Add(toolbar);
 			}
 
 			ModuleManager.GetModule<SceneModule>()?.CurrentScene.StartAll();
