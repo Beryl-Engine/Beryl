@@ -26,6 +26,9 @@
     <None Update="Assets\Editor\Icons\close.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Update="Assets\Editor\Icons\landscape.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Update="Assets\Editor\Icons\magnify.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

@@ -47,9 +47,6 @@ internal sealed class Program
 			var gui = ModuleManager.GetModule<GUIModule>();
 			if (gui != null)
 			{
-				ShowcaseWindow window = new();
-				window.Position = new(300, 300);
-
 				const int iconSize = 18;
 
 				Button minimizeButton = new() { Children = { new TextureDisplay(Icons.WindowMinimize) { PreferredSize = new(iconSize, iconSize) } } };
@@ -114,11 +111,18 @@ internal sealed class Program
 					Layout = new AnchorLayout(AnchorLayout.AnchorPoint.BottomLeft),
 				};
 
+				ShowcaseWindow showcaseWindow = new();
+				showcaseWindow.Position = new(300, 300);
+
+				SceneWindow sceneWindow = new();
+				sceneWindow.Position = new(800, 300);
+				sceneWindow.PreferredSize = new(800, 400);
 
 				bottomAnchor.Children.Add(new StatusBar());
 
 				gui.RootWidget.StyleSheet = Application.ResourceProvider.GetResource<StyleSheet>("Assets/Editor/UI/DarkTheme.bss");
-				gui.RootWidget.Children.Add(window);
+				gui.RootWidget.Children.Add(showcaseWindow);
+				gui.RootWidget.Children.Add(sceneWindow);
 				gui.RootWidget.Children.Add(toolbar);
 				gui.RootWidget.Children.Add(bottomAnchor);
 
