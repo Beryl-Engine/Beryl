@@ -38,6 +38,8 @@ public class PaintEngine
 	{
 		outlineWidth = float.IsFinite(outlineWidth) ? Mathematics.Max(0, outlineWidth) : 0;
 
+		rect = Snap(rect);
+
 		if (rect.Size.X <= 0 || rect.Size.Y <= 0 || (color.A <= 0 && (outlineColor.A <= 0 || outlineWidth <= 0)))
 			return;
 
@@ -78,6 +80,8 @@ public class PaintEngine
 	/// <summary> Queues the given <see cref="Texture"/> to be drawn within the specified <see cref="Rect"/>. </summary>
 	public void DrawTexture(Rect rect, Texture texture)
 	{
+		rect = Snap(rect);
+
 		if (rect.Size.X <= 0 || rect.Size.Y <= 0)
 			return;
 
@@ -110,6 +114,8 @@ public class PaintEngine
 		if (string.IsNullOrEmpty(text) || color.A <= 0 || !float.IsFinite(actualSize) || actualSize <= 0)
 			return;
 
+		position = Snap(position);
+
 		Texture atlas = font.FontAtlas;
 		if (atlas.Width <= 0 || atlas.Height <= 0 || font.Glyphs.Count == 0 || font.Size <= 0)
 			return;
@@ -139,10 +145,10 @@ public class PaintEngine
 
 			if (glyph.Width > 0 && glyph.Height > 0)
 			{
-				float left = cursor.X + glyph.BearingX * scale;
-				float top = cursor.Y - glyph.BearingY * scale;
-				float right = left + glyph.Width * scale;
-				float bottom = top + glyph.Height * scale;
+				float left = SnapX(cursor.X + glyph.BearingX * scale);
+				float top = SnapY(cursor.Y - glyph.BearingY * scale);
+				float right = SnapX(cursor.X + glyph.BearingX * scale + glyph.Width * scale);
+				float bottom = SnapY(cursor.Y - glyph.BearingY * scale + glyph.Height * scale);
 
 				float u0 = glyph.X / atlasWidth;
 				float v0 = glyph.Y / atlasHeight;
@@ -193,6 +199,19 @@ public class PaintEngine
 		}
 
 		rendering.QueueObject(new TextRenderable(material, vertices.ToImmutableArray(), uvs.ToImmutableArray(), indices.ToImmutableArray()), Matrix4x4.Identity);
+	}
+
+	private float SnapX(float value) => CoordinateScale.X <= 0 ? value : MathF.Round(value * CoordinateScale.X) / CoordinateScale.X;
+	private float SnapY(float value) => CoordinateScale.Y <= 0 ? value : MathF.Round(value * CoordinateScale.Y) / CoordinateScale.Y;
+	private Vector2 Snap(Vector2 value) => new(SnapX(value.X), SnapY(value.Y));
+
+	private Rect Snap(Rect rect)
+	{
+		float left = SnapX(rect.Position.X);
+		float top = SnapY(rect.Position.Y);
+		float right = SnapX(rect.Position.X + rect.Size.X);
+		float bottom = SnapY(rect.Position.Y + rect.Size.Y);
+		return new(left, top, right - left, bottom - top);
 	}
 
 	private sealed class RectRenderable(Material material) : IClientRenderable
