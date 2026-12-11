@@ -22,15 +22,27 @@ public static class CommandBufferExtensions
 		/// <summary> Sets a constant buffer of name <paramref name="bufferName"/> to <paramref name="data"/>. </summary>
 		public void SetConstantBuffer(string bufferName, ReadOnlySpan<byte> data)
 		{
-			if (data.IsEmpty)
-				return;
-
 			NamedBufferDescriptor key = new(bufferName, (uint)data.Length, BufferUsage.UniformBuffer | BufferUsage.Dynamic);
 			FrameCountedResource<IBuffer> buffer = NamedBufferCache.Instance.GetOrCreate(key);
 
 			if (buffer.Resource.SizeInBytes != data.Length)
 			{
 				BerylConsole.Warning($"Constant buffer '{bufferName}' is {buffer.Resource.SizeInBytes} bytes, but {data.Length} bytes were written.");
+				return;
+			}
+
+			cmd.UpdateBuffer(buffer.Resource, 0, data);
+		}
+
+		/// <summary> Sets a structured buffer of name <paramref name="bufferName"/> to <paramref name="data"/>. </summary>
+		public void SetStructuredBuffer(string bufferName, ReadOnlySpan<byte> data)
+		{
+			NamedBufferDescriptor key = new(bufferName, (uint)data.Length, BufferUsage.StorageBuffer | BufferUsage.Dynamic);
+			FrameCountedResource<IBuffer> buffer = NamedBufferCache.Instance.GetOrCreate(key);
+
+			if (buffer.Resource.SizeInBytes != data.Length)
+			{
+				BerylConsole.Warning($"Structured buffer '{bufferName}' is {buffer.Resource.SizeInBytes} bytes, but {data.Length} bytes were written.");
 				return;
 			}
 
@@ -61,6 +73,19 @@ public static class CommandBufferExtensions
 							boundResources.Array[index++] = TextureViewCache.Instance.GetOrCreate(new TextureViewDescriptor(gpuTexture.Resource)).Resource;
 						}
 
+						continue;
+					}
+
+					if (resource.Kind == ResourceKind.StorageBuffer)
+					{
+						FrameCountedResource<IBuffer>? storageBuffer = NamedBufferCache.Instance.GetStorageBuffer(resource.Name);
+						if (storageBuffer == null)
+						{
+							BerylConsole.Warning($"Could not find compute buffer '{resource.Name}'.");
+							storageBuffer = NamedBufferCache.Instance.GetOrCreateStorageBuffer(resource.Name, 4);
+						}
+
+						boundResources.Array[index++] = storageBuffer.Resource;
 						continue;
 					}
 

@@ -3,6 +3,7 @@
 
 using Beryl.Audio;
 using Beryl.Common;
+using Beryl.Common.Utility;
 using Beryl.GUI;
 using Beryl.Input;
 using Beryl.Math;
@@ -50,7 +51,14 @@ internal sealed class Program
 			Shader? testCompute = Application.ResourceProvider.GetResource<Shader>("Assets/TestCompute.slang");
 			if (testCompute != null)
 			{
+				Span<float> buffer = stackalloc float[8];
+				buffer[0] = 10;
+
+				testCompute.SetBuffer("Results", buffer);
 				testCompute.EnqueueDispatch(10, 1, 1);
+
+				BufferReadback<float> readback = testCompute.ReadBuffer<float>("Results");
+				readback.Completed += () => BerylConsole.Log(readback.Data.ToString());
 			}
 
 			ModuleManager.GetModule<SceneModule>()?.CurrentScene.StartAll();

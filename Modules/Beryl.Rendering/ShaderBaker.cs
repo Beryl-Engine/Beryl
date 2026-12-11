@@ -82,6 +82,8 @@ public static class ShaderBaker
 
 			if (variable.Type.Kind == SlangTypeKind.ParameterBlock || variable.Type.Kind == SlangTypeKind.ConstantBuffer)
 				resources.Add(variable);
+			else if (variable.Type.Kind == SlangTypeKind.Resource && IsStorageBuffer(variable.Type.Name))
+				resources.Add(variable);
 		}
 
 		Dictionary<SlangStage, byte[]> stages = new();
@@ -108,6 +110,8 @@ public static class ShaderBaker
 			Resources = resources.ToArray()
 		};
 	}
+
+	private static bool IsStorageBuffer(string typeName) => typeName.Contains("StructuredBuffer", StringComparison.Ordinal) || typeName.Contains("ByteAddressBuffer", StringComparison.Ordinal);
 
 	private static IEnumerable<(IEntryPoint EntryPoint, SlangStage Stage)> GetEntryPoints(IModule module)
 	{

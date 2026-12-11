@@ -7,13 +7,13 @@ import Beryl.Attributes;
 #include "Beryl/Preprocessor.slang"
 
 SHADER_ATTRIBUTES()
-SHADER_PARAMETERS(
-    RWStructuredBuffer<float> Results;
-)
+SHADER_PARAMETERS()
+
+RWStructuredBuffer<float> Results;
 
 [Shader("compute")]
 [NumThreads(64, 1, 1)]
 void Compute(uint3 id: SV_DispatchThreadID)
 {
-    Parameters.Results[id.x] = id.x * 2.0;
+    Results[id.x] *= 2;
 }

@@ -71,7 +71,9 @@ public enum BufferUsage : byte
 	VertexBuffer = 1,
 	IndexBuffer = 2,
 	UniformBuffer = 4,
-	Dynamic = 8
+	StorageBuffer = 8,
+	Dynamic = 16,
+	Readback = 32
 }
 
 /// <summary>
@@ -80,6 +82,7 @@ public enum BufferUsage : byte
 public enum ResourceKind : byte
 {
 	UniformBuffer,
+	StorageBuffer,
 	TextureReadOnly,
 	Sampler
 }

@@ -3,6 +3,7 @@
 
 using System.Runtime.InteropServices;
 using Beryl.Common.Utility;
+using Beryl.Math;
 using Beryl.RHI.Resources;
 using Silk.NET.Core.Contexts;
 using Silk.NET.Windowing;
@@ -75,7 +76,7 @@ internal sealed class WebGPUDevice : IGraphicsDevice
 
 			BerylConsole.Log($"Found GPU - {adapter.GetInfo().Device}");
 
-			Device = adapter.RequestDeviceSync();
+			Device = adapter.RequestDeviceSync(new DeviceDescriptor { UncapturedErrorCallback = (type, message) => BerylConsole.Warning($"{type}: {System.Text.Encoding.UTF8.GetString(message)}") });
 			Queue = Device.GetQueue();
 
 			var capabilities = Surface.GetCapabilities(adapter) ?? throw new InvalidOperationException("Failed to query surface capabilities.");
@@ -85,7 +86,7 @@ internal sealed class WebGPUDevice : IGraphicsDevice
 			SurfaceFormat = capabilities.Formats.Contains(WebGpuSharp.TextureFormat.BGRA8Unorm) ? WebGpuSharp.TextureFormat.BGRA8Unorm : capabilities.Formats[0];
 			presentMode = !window.VSync && capabilities.PresentModes.Contains(PresentMode.Immediate) ? PresentMode.Immediate : PresentMode.Fifo;
 
-			ResizeSwapchain((uint)System.Math.Max(1, window.FramebufferSize.X), (uint)System.Math.Max(1, window.FramebufferSize.Y));
+			ResizeSwapchain((uint)Mathematics.Max(1, window.FramebufferSize.X), (uint)Mathematics.Max(1, window.FramebufferSize.Y));
 		}
 		catch
 		{
@@ -179,6 +180,45 @@ internal sealed class WebGPUDevice : IGraphicsDevice
 		ValidateBufferUpdate(target, offset, bytes.Length);
 		if (!bytes.IsEmpty)
 			Queue.WriteBuffer(target.Resource, offset, bytes);
+	}
+
+	/// <inheritdoc/>
+	public async Task<byte[]> ReadBufferAsync(IBuffer buffer, uint offset, uint size)
+	{
+		ObjectDisposedException.ThrowIf(disposed, this);
+		if (size == 0)
+			return [];
+
+		var source = (WebGPUBuffer)buffer;
+		ValidateBufferUpdate(source, offset, checked((int)size));
+
+		WebGpuSharp.Buffer staging = Device.CreateBuffer(new WebGpuSharp.BufferDescriptor
+		{
+			Size = size,
+			Usage = WebGpuSharp.BufferUsage.MapRead | WebGpuSharp.BufferUsage.CopyDst
+		});
+
+		try
+		{
+			CommandEncoder encoder = Device.CreateCommandEncoder();
+			encoder.CopyBufferToBuffer(source.Resource, offset, staging, 0, size);
+			Queue.Submit(encoder.Finish());
+
+			MapAsyncStatus status = await staging.MapAsync(MapMode.Read, 0, size).ConfigureAwait(false);
+			if (status != MapAsyncStatus.Success)
+				throw new InvalidOperationException($"Failed to map the readback buffer: {status}.");
+
+			byte[] result = new byte[(int)size];
+			staging.GetConstMappedRange(0, size, span => span.CopyTo(result));
+			return result;
+		}
+		finally
+		{
+			if (staging.GetMapState() == BufferMapState.Mapped)
+				staging.Unmap();
+
+			staging.Destroy();
+		}
 	}
 
 	internal static void ValidateBufferUpdate(WebGPUBuffer buffer, uint offset, int length)

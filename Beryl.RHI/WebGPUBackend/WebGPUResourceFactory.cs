@@ -20,7 +20,7 @@ internal sealed class WebGPUResourceFactory(WebGPUDevice device) : IResourceFact
 	/// <inheritdoc/>
 	public IBuffer CreateBuffer(BufferDescriptor key)
 	{
-		WebGpuSharp.BufferUsage usage = WebGpuSharp.BufferUsage.CopyDst;
+		WebGpuSharp.BufferUsage usage = WebGpuSharp.BufferUsage.CopyDst | WebGpuSharp.BufferUsage.CopySrc;
 		if (key.Usage.HasFlag(Resources.BufferUsage.VertexBuffer))
 			usage |= WebGpuSharp.BufferUsage.Vertex;
 
@@ -29,6 +29,12 @@ internal sealed class WebGPUResourceFactory(WebGPUDevice device) : IResourceFact
 
 		if (key.Usage.HasFlag(Resources.BufferUsage.UniformBuffer))
 			usage |= WebGpuSharp.BufferUsage.Uniform;
+
+		if (key.Usage.HasFlag(Resources.BufferUsage.StorageBuffer))
+			usage |= WebGpuSharp.BufferUsage.Storage;
+
+		if (key.Usage.HasFlag(Resources.BufferUsage.Readback))
+			usage |= WebGpuSharp.BufferUsage.MapRead;
 
 		ArgumentOutOfRangeException.ThrowIfZero(key.Size);
 		return new WebGPUBuffer(device.Device.CreateBuffer(new WebGpuSharp.BufferDescriptor
@@ -110,6 +116,9 @@ internal sealed class WebGPUResourceFactory(WebGPUDevice device) : IResourceFact
 			{
 				case ResourceKind.UniformBuffer:
 					entry.Buffer = new() { Type = BufferBindingType.Uniform };
+					break;
+				case ResourceKind.StorageBuffer:
+					entry.Buffer = new() { Type = BufferBindingType.Storage };
 					break;
 				case ResourceKind.TextureReadOnly:
 					entry.Texture = new() { SampleType = TextureSampleType.Float, ViewDimension = TextureViewDimension.D2 };

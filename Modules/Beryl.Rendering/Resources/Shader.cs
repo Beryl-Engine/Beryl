@@ -10,6 +10,7 @@ using Beryl.RHI;
 using Beryl.RHI.Resources;
 using SlangShaderSharp;
 using System.Collections.Immutable;
+using System.Runtime.InteropServices;
 using System.Text;
 
 namespace Beryl.Rendering.Resources;
@@ -123,6 +124,14 @@ public class Shader : Resource
 
 				foreach (var resource in comp.Resources)
 				{
+					if (resource.Type.Kind == SlangTypeKind.Resource)
+					{
+						if (IsStorageBuffer(resource.Type.Name))
+							resources.Add(new ShaderResource(resource.Name, ResourceKind.StorageBuffer, (uint)resource.GetOffset(SlangParameterCategory.DescriptorTableSlot), (uint)resource.GetOffset(SlangParameterCategory.SubElementRegisterSpace), [], 0));
+
+						continue;
+					}
+
 					var parameters = new List<ShaderParameter>();
 
 					for (uint i = 0; i < resource.TypeLayout.ElementTypeLayout.FieldCount; i++)
@@ -224,7 +233,7 @@ public class Shader : Resource
 						Set = g.Key,
 						Resources = g.OrderBy(r => r.Binding).ToImmutableArray(),
 						LayoutElements = g.OrderBy(r => r.Binding)
-							.Select(r => new ResourceLayoutElementDescription(r.Name, r.Kind, ShaderStages.Vertex | ShaderStages.Fragment | ShaderStages.Compute, r.Binding))
+							.Select(r => new ResourceLayoutElementDescription(r.Name, r.Kind, GetLayoutStages(r.Kind), r.Binding))
 							.ToImmutableArray()
 					})
 					.ToImmutableArray();
@@ -282,6 +291,8 @@ public class Shader : Resource
 	/// <summary> The raw SPIR-V bytecode for each stage included in this shader. </summary>
 	internal IReadOnlyDictionary<ShaderStages, byte[]> StageBytecode { get; private set; } = ImmutableDictionary<ShaderStages, byte[]>.Empty;
 
+	private readonly Dictionary<string, Task<byte[]>> bufferReadbacks = new();
+
 	/// <summary> Initializes a new instance of the <see cref="Shader"/> class. </summary>
 	/// <param name="source">The slang source code.</param>
 	/// <param name="name">The name of the shader. This is used to import this shader into other shaders.</param>
@@ -291,11 +302,55 @@ public class Shader : Resource
 		Source = source;
 	}
 
+	/// <summary> Sets the data of a buffer by name. </summary>
+	public void SetBuffer<T>(string name, ReadOnlySpan<T> buffer) where T : unmanaged
+	{
+		ReadOnlySpan<byte> bytes = MemoryMarshal.AsBytes(buffer);
+
+		byte[] data = new byte[System.Math.Max(4, (bytes.Length + 3) & ~3)];
+		bytes.CopyTo(data);
+
+		NamedBufferCache.Instance.GetOrCreateStorageBuffer(name, (uint)data.Length);
+
+		using var commandBuffer = CommandBufferPool.Shared.RentAuto();
+
+		commandBuffer.Object.Begin();
+		commandBuffer.Object.SetStructuredBuffer(name, data);
+		commandBuffer.Object.End();
+
+		ModuleManager.GetModule<RenderingModule>()?.SubmitCommandBuffer(commandBuffer.Object);
+
+		bufferReadbacks.Remove(name);
+	}
+
+	/// <summary> Reads a buffer back from the GPU. </summary>
+	public BufferReadback<T> ReadBuffer<T>(string name) where T : unmanaged => new(GetOrCreateComputeBufferReadback(name));
+
+	private Task<byte[]> GetOrCreateComputeBufferReadback(string name)
+	{
+		if (bufferReadbacks.TryGetValue(name, out Task<byte[]>? existing))
+			return existing;
+
+		FrameCountedResource<IBuffer>? buffer = NamedBufferCache.Instance.GetStorageBuffer(name);
+		IGraphicsDevice? device = ModuleManager.GetModule<RenderingModule>()?.Device;
+		if (buffer == null || device == null)
+		{
+			BerylConsole.Warning($"Compute buffer '{name}' has not been uploaded yet.");
+			return Task.FromResult(Array.Empty<byte>());
+		}
+
+		Task<byte[]> readback = device.ReadBufferAsync(buffer.Resource, 0, buffer.Resource.SizeInBytes);
+		bufferReadbacks[name] = readback;
+		return readback;
+	}
+
 	/// <summary> Queues this shader's compute stage for dispatching. </summary>
-	public void EnqueueDispatch(uint x, uint y, uint z, GPUBuffer? parameterBuffer = null)
+	public void EnqueueDispatch(uint x, uint y, uint z)
 	{
 		if (!StageBytecode.TryGetValue(ShaderStages.Compute, out byte[]? bytecode))
 			return;
+
+		bufferReadbacks.Clear();
 
 		ShaderDescriptor shaderDescriptor = new(bytecode, ShaderStages.Compute, ID);
 		ComputePipelineDescriptor pipelineDescriptor = new(shaderDescriptor, ResourceGroups.AsSpan());
@@ -304,9 +359,6 @@ public class Shader : Resource
 		using var commandBuffer = CommandBufferPool.Shared.RentAuto();
 
 		commandBuffer.Object.Begin();
-
-		if (parameterBuffer != null)
-			commandBuffer.Object.SetConstantBuffer("Parameters", parameterBuffer.Data);
 
 		commandBuffer.Object.SetComputePipeline(pipeline.Resource);
 		commandBuffer.Object.BindShaderResources(this, true);
@@ -343,6 +395,9 @@ public class Shader : Resource
 		factor = default;
 		return false;
 	}
+
+	private static bool IsStorageBuffer(string typeName) => typeName.Contains("StructuredBuffer", StringComparison.Ordinal) || typeName.Contains("ByteAddressBuffer", StringComparison.Ordinal);
+	private static ShaderStages GetLayoutStages(ResourceKind kind) => kind == ResourceKind.StorageBuffer ? ShaderStages.Fragment | ShaderStages.Compute : ShaderStages.Vertex | ShaderStages.Fragment | ShaderStages.Compute;
 
 	private static ShaderStages ToShaderStage(SlangStage stage) => stage switch
 	{

@@ -39,4 +39,7 @@ public interface IGraphicsDevice : IDisposable
 
 	/// <summary> Updates <paramref name="buffer"/> with unmanaged <paramref name="data"/>. </summary>
 	void UpdateBuffer<T>(IBuffer buffer, uint offset, ReadOnlySpan<T> data) where T : unmanaged;
+
+	/// <summary> Asynchronously reads <paramref name="size"/> bytes from <paramref name="buffer"/> starting at <paramref name="offset"/>. </summary>
+	Task<byte[]> ReadBufferAsync(IBuffer buffer, uint offset, uint size);
 }
