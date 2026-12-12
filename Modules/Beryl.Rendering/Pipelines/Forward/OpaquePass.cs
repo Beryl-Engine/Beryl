@@ -14,9 +14,6 @@ public class OpaquePass : RenderPass
 	/// <inheritdoc/>
 	public override void Render(in RenderFrame frame, ICommandBuffer buffer)
 	{
-		buffer.ClearDepth(1.0f);
-		buffer.ClearColor(Color.Black);
-
 		foreach ((IClientRenderable Renderable, Matrix4x4 Transform) renderable in frame.Renderables)
 		{
 			if (renderable.Renderable.Material.Shader.Pass == "Opaque")
