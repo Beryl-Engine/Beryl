@@ -34,8 +34,20 @@ DockableWindow #tab
 DockableWindow #content
 {
 	padding: 7;
-	radius: 0 4 4 4;
+	radius: 0 2 2 2;
 	background-color: #2b2c2f;
+}
+
+HierarchyWindow #content
+{
+	padding: 4;
+}
+
+HierarchyWindow #background
+{
+	background-color: #1a1a1c;
+	padding: 10;
+	radius: 2;
 }
 
 Checkbox #toggle

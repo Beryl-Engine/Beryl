@@ -34,11 +34,19 @@ internal sealed class Program
 		Application.OnStart += () =>
 		{
 			// Setup a Scene!
-			Skybox sky = new();
+			Skybox sky = new() { Name = "Sky" };
 
-			FlyController flyController = new();
+			FlyController flyController = new()
+			{
+				Name = "Camera"
+			};
 
-			Prop cube = new() { PhysicsMode = PropPhysicsMode.Static };
+			Prop cube = new()
+			{
+				Name = "Cube",
+				PhysicsMode = PropPhysicsMode.Static
+			};
+
 			cube.Transform.Position = new Vector3(0, 1f, 0);
 			cube.Renderer.Mesh = Mesh.Cube;
 
@@ -111,13 +119,13 @@ internal sealed class Program
 					Layout = new AnchorLayout(AnchorLayout.AnchorPoint.BottomLeft),
 				};
 
+				HierarchyWindow hierarchyWindow = new();
+				hierarchyWindow.DockArea = DockLayout.DockArea.Left;
+
 				ShowcaseWindow showcaseWindow = new();
-				showcaseWindow.Position = new(300, 300);
 				showcaseWindow.DockArea = DockLayout.DockArea.Left;
 
 				SceneWindow sceneWindow = new();
-				sceneWindow.Position = new(800, 300);
-				sceneWindow.PreferredSize = new(300, 400);
 				sceneWindow.DockArea = DockLayout.DockArea.Right;
 
 				Widget workspace = new()
@@ -127,6 +135,7 @@ internal sealed class Program
 					Layout = new DockLayout()
 				};
 
+				workspace.Children.Add(hierarchyWindow);
 				workspace.Children.Add(showcaseWindow);
 				workspace.Children.Add(sceneWindow);
 

@@ -14,7 +14,14 @@ public class TextureDisplay : Widget
 	public Texture? Texture { get; set; }
 
 	public TextureDisplay() { }
-	public TextureDisplay(Texture? texture) => Texture = texture;
+	public TextureDisplay(Texture? texture)
+	{
+		Texture = texture;
+		if (Texture == null)
+			return;
+
+		PreferredSize = new(Texture.Width, Texture.Height);
+	}
 
 	/// <inheritdoc/>
 	public override void Draw(PaintEngine pEngine)

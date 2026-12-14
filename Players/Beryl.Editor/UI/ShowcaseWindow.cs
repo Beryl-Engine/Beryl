@@ -9,10 +9,10 @@ namespace Beryl.Editor.UI;
 internal sealed class ShowcaseWindow : DockableWindow
 {
 	/// <inheritdoc/>
-	public override string TabName { get; } = "Showcase";
+	public override string Title { get; } = "Showcase";
 
 	/// <inheritdoc/>
-	public override Texture TabIcon { get; } = Icons.Magnify;
+	public override Texture Icon { get; } = Icons.Magnify;
 
 	public ShowcaseWindow()
 	{

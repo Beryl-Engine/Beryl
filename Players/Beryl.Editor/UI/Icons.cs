@@ -15,6 +15,8 @@ public static class Icons
 
 	public static Texture Magnify { get; } = Get("magnify.png");
 	public static Texture Landscape { get; } = Get("landscape.png");
+	public static Texture Flowchart { get; } = Get("flowchart.png");
+	public static Texture Stacks { get; } = Get("stacks.png");
 
 	public static Texture WindowMinimize { get; } = Get("minimize.png");
 	public static Texture WindowMaximize { get; } = Get("maximize.png");

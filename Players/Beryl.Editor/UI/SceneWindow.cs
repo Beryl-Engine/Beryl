@@ -9,10 +9,10 @@ namespace Beryl.Editor.UI;
 internal sealed class SceneWindow : DockableWindow
 {
 	/// <inheritdoc/>
-	public override string TabName { get; } = "Scene";
+	public override string Title { get; } = "Scene";
 
 	/// <inheritdoc/>
-	public override Texture TabIcon { get; } = Icons.Landscape;
+	public override Texture Icon { get; } = Icons.Landscape;
 
 	public SceneWindow()
 	{
