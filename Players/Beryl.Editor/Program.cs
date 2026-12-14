@@ -76,10 +76,10 @@ internal sealed class Program
 				Widget toolbar = new()
 				{
 					Name = "toolbar",
-					PreferredSize = new(0, 30),
+					PreferredSize = new(0, 34),
 					VerticalSizePolicy = SizePolicy.Fixed,
 					HorizontalSizePolicy = SizePolicy.Expanding,
-					Layout = new ListLayout(ListLayout.ListDirection.Horizontal),
+					Layout = new ListLayout(ListLayout.ListDirection.Horizontal) { VerticalAlignment = ListLayout.AxisAlignment.Center },
 
 					Children =
 					{
@@ -96,6 +96,9 @@ internal sealed class Program
 								new Button("Project")
 							}
 						},
+
+						// Title
+						new Label("Test Project - Beryl Editor"),
 
 						// Window Buttons
 						new Widget()
