@@ -7,13 +7,16 @@ using Beryl.Rendering.Resources;
 
 namespace Beryl.Editor.UI;
 
-public abstract class DockableWindow : Widget
+public abstract class DockableWindow : Widget, IDockable
 {
 	/// <summary> The name of the <see cref="DockableWindow"/>. </summary>
 	public abstract string TabName { get; }
 
 	/// <summary> The icon to display. </summary>
 	public abstract Texture TabIcon { get; }
+
+	/// <inheritdoc/>
+	public DockLayout.DockArea DockArea { get; set; } = DockLayout.DockArea.None;
 
 	public Widget Content { get; }
 

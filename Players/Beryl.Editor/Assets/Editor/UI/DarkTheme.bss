@@ -23,7 +23,6 @@ DockableWindow
 {
 	background-color: #1a1a1c;
 	padding: 4;
-	radius: 4;
 }
 
 DockableWindow #tab

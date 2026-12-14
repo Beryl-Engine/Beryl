@@ -113,16 +113,32 @@ internal sealed class Program
 
 				ShowcaseWindow showcaseWindow = new();
 				showcaseWindow.Position = new(300, 300);
+				showcaseWindow.DockArea = DockLayout.DockArea.Left;
 
 				SceneWindow sceneWindow = new();
 				sceneWindow.Position = new(800, 300);
-				sceneWindow.PreferredSize = new(800, 400);
+				sceneWindow.PreferredSize = new(300, 400);
+				sceneWindow.DockArea = DockLayout.DockArea.Right;
+
+				Widget workspace = new()
+				{
+					HorizontalSizePolicy = SizePolicy.Expanding,
+					VerticalSizePolicy = SizePolicy.Expanding,
+					Layout = new DockLayout()
+				};
+
+				workspace.Children.Add(showcaseWindow);
+				workspace.Children.Add(sceneWindow);
 
 				bottomAnchor.Children.Add(new StatusBar());
 
+				DockLayout rootLayout = new();
+				rootLayout.Dock(bottomAnchor, DockLayout.DockArea.Bottom);
+				rootLayout.Dock(toolbar, DockLayout.DockArea.Top);
+
+				gui.RootWidget.Layout = rootLayout;
 				gui.RootWidget.StyleSheet = Application.ResourceProvider.GetResource<StyleSheet>("Assets/Editor/UI/DarkTheme.bss");
-				gui.RootWidget.Children.Add(showcaseWindow);
-				gui.RootWidget.Children.Add(sceneWindow);
+				gui.RootWidget.Children.Add(workspace);
 				gui.RootWidget.Children.Add(toolbar);
 				gui.RootWidget.Children.Add(bottomAnchor);
 

@@ -282,7 +282,7 @@ public class Shader : Resource
 	/// <summary> The shader's resource definitions. </summary>
 	public ImmutableArray<ShaderResource> Resources { get; private set; } = ImmutableArray<ShaderResource>.Empty;
 
-	/// <summary> Material parameters, including resources that occupy no uniform buffer space. </summary>
+	/// <summary> Material parameters. </summary>
 	public ImmutableArray<ShaderParameter> MaterialParameters { get; private set; } = ImmutableArray<ShaderParameter>.Empty;
 
 	/// <summary> The shader's resource definitions, grouped by set. </summary>

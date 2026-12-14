@@ -58,7 +58,7 @@ internal sealed class Program
 				testCompute.EnqueueDispatch(10, 1, 1);
 
 				BufferReadback<float> readback = testCompute.ReadBuffer<float>("Results");
-				readback.Completed += () => BerylConsole.Log(readback.Data.ToString());
+				readback.Completed += () => BerylConsole.Log(readback.Data[0].ToString());
 			}
 
 			ModuleManager.GetModule<SceneModule>()?.CurrentScene.StartAll();
