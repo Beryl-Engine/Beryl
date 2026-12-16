@@ -23,17 +23,31 @@ public class DockLayout : Layout
 		Bottom
 	}
 
+	/// <summary> The corner where two dock areas meet. </summary>
+	public enum DockCorner
+	{
+		TopLeft,
+		TopRight,
+		BottomLeft,
+		BottomRight
+	}
+
 	/// <summary> The spacing between docked widgets in the same area. </summary>
 	public float Spacing { get; set; }
 
 	private readonly Dictionary<Widget, DockArea> dockAreas = [];
 	private readonly List<Widget> areaWidgets = [];
+	private readonly DockArea[] corners =
+	[
+		DockArea.Top,
+		DockArea.Top,
+		DockArea.Bottom,
+		DockArea.Bottom
+	];
 
 	/// <summary> Docks <paramref name="widget"/> to the given <paramref name="area"/>. </summary>
 	public void Dock(Widget widget, DockArea area)
 	{
-		ArgumentNullException.ThrowIfNull(widget);
-
 		if (widget is IDockable dockable)
 			dockable.DockArea = area;
 		else if (area == DockArea.None)
@@ -45,8 +59,6 @@ public class DockLayout : Layout
 	/// <summary> Undocks <paramref name="widget"/> so that it is arranged in the central content area. </summary>
 	public void Undock(Widget widget)
 	{
-		ArgumentNullException.ThrowIfNull(widget);
-
 		if (widget is IDockable dockable)
 			dockable.DockArea = DockArea.None;
 
@@ -56,13 +68,17 @@ public class DockLayout : Layout
 	/// <summary> Gets the area <paramref name="widget"/> is docked to. </summary>
 	public DockArea GetDockArea(Widget widget)
 	{
-		ArgumentNullException.ThrowIfNull(widget);
-
 		if (widget is IDockable dockable)
 			return dockable.DockArea;
 
 		return dockAreas.GetValueOrDefault(widget, DockArea.None);
 	}
+
+	/// <summary> Assigns <paramref name="area"/> to occupy the given <paramref name="corner"/>. </summary>
+	public void SetCorner(DockCorner corner, DockArea area) => corners[(int)corner] = area;
+
+	/// <summary> Gets the area that occupies <paramref name="corner"/>. </summary>
+	public DockArea GetCorner(DockCorner corner) => corners[(int)corner];
 
 	/// <inheritdoc/>
 	public override void Remove(Widget widget)
@@ -125,10 +141,35 @@ public class DockLayout : Layout
 		float middleWidth = Mathematics.Max(0, rect.Size.X - left - right);
 		float middleHeight = Mathematics.Max(0, rect.Size.Y - top - bottom);
 
-		ArrangeArea(DockArea.Top, new Rect(rect.Position.X, rect.Position.Y, rect.Size.X, top));
-		ArrangeArea(DockArea.Bottom, new Rect(rect.Position.X, rect.Position.Y + rect.Size.Y - bottom, rect.Size.X, bottom));
-		ArrangeArea(DockArea.Left, new Rect(rect.Position.X, middleY, left, middleHeight));
-		ArrangeArea(DockArea.Right, new Rect(rect.Position.X + rect.Size.X - right, middleY, right, middleHeight));
+		bool topOwnsLeftCorner = GetCorner(DockCorner.TopLeft) == DockArea.Top;
+		bool topOwnsRightCorner = GetCorner(DockCorner.TopRight) == DockArea.Top;
+		bool bottomOwnsLeftCorner = GetCorner(DockCorner.BottomLeft) == DockArea.Bottom;
+		bool bottomOwnsRightCorner = GetCorner(DockCorner.BottomRight) == DockArea.Bottom;
+		bool leftOwnsTopCorner = GetCorner(DockCorner.TopLeft) == DockArea.Left;
+		bool leftOwnsBottomCorner = GetCorner(DockCorner.BottomLeft) == DockArea.Left;
+		bool rightOwnsTopCorner = GetCorner(DockCorner.TopRight) == DockArea.Right;
+		bool rightOwnsBottomCorner = GetCorner(DockCorner.BottomRight) == DockArea.Right;
+
+		float topLeftInset = topOwnsLeftCorner ? 0 : left;
+		float topRightInset = topOwnsRightCorner ? 0 : right;
+		float bottomLeftInset = bottomOwnsLeftCorner ? 0 : left;
+		float bottomRightInset = bottomOwnsRightCorner ? 0 : right;
+
+		Rect topRect = new(rect.Position.X + topLeftInset, rect.Position.Y, Mathematics.Max(0, rect.Size.X - topLeftInset - topRightInset), top);
+		Rect bottomRect = new(rect.Position.X + bottomLeftInset, rect.Position.Y + rect.Size.Y - bottom, Mathematics.Max(0, rect.Size.X - bottomLeftInset - bottomRightInset), bottom);
+
+		float leftStartY = leftOwnsTopCorner ? rect.Position.Y : middleY;
+		float leftEndY = leftOwnsBottomCorner ? rect.Position.Y + rect.Size.Y : middleY + middleHeight;
+		Rect leftRect = new(rect.Position.X, leftStartY, left, Mathematics.Max(0, leftEndY - leftStartY));
+
+		float rightStartY = rightOwnsTopCorner ? rect.Position.Y : middleY;
+		float rightEndY = rightOwnsBottomCorner ? rect.Position.Y + rect.Size.Y : middleY + middleHeight;
+		Rect rightRect = new(rect.Position.X + rect.Size.X - right, rightStartY, right, Mathematics.Max(0, rightEndY - rightStartY));
+
+		ArrangeArea(DockArea.Top, topRect);
+		ArrangeArea(DockArea.Bottom, bottomRect);
+		ArrangeArea(DockArea.Left, leftRect);
+		ArrangeArea(DockArea.Right, rightRect);
 		ArrangeContent(new Rect(middleX, middleY, middleWidth, middleHeight));
 	}
 

@@ -129,17 +129,25 @@ internal sealed class Program
 				showcaseWindow.DockArea = DockLayout.DockArea.Left;
 
 				SceneWindow sceneWindow = new();
-				sceneWindow.DockArea = DockLayout.DockArea.Right;
+				sceneWindow.DockArea = DockLayout.DockArea.Top;
+
+				InspectorWindow inspectorWindow = new();
+				inspectorWindow.DockArea = DockLayout.DockArea.Right;
+
+				DockLayout workspaceDock = new();
+				workspaceDock.SetCorner(DockLayout.DockCorner.TopLeft, DockLayout.DockArea.Left);
+				workspaceDock.SetCorner(DockLayout.DockCorner.TopRight, DockLayout.DockArea.Right);
 
 				Widget workspace = new()
 				{
 					HorizontalSizePolicy = SizePolicy.Expanding,
 					VerticalSizePolicy = SizePolicy.Expanding,
-					Layout = new DockLayout()
+					Layout = workspaceDock
 				};
 
 				workspace.Children.Add(hierarchyWindow);
 				workspace.Children.Add(showcaseWindow);
+				workspace.Children.Add(inspectorWindow);
 				workspace.Children.Add(sceneWindow);
 
 				bottomAnchor.Children.Add(new StatusBar());
