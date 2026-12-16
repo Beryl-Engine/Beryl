@@ -91,6 +91,11 @@ internal sealed class WebGPUCommandBuffer(WebGPUDevice device) : ICommandBuffer
 		EndPass();
 
 		target = (WebGPUFramebuffer)frameBuffer;
+
+		pipeline = null;
+		indexBuffer = null;
+		vertexBuffers.Clear();
+		graphicsSets.Clear();
 	}
 
 	/// <inheritdoc/>

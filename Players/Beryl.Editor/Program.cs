@@ -36,11 +36,6 @@ internal sealed class Program
 			// Setup a Scene!
 			Skybox sky = new() { Name = "Sky" };
 
-			FlyController flyController = new()
-			{
-				Name = "Editor Camera"
-			};
-
 			Prop cube = new()
 			{
 				Name = "Cube",

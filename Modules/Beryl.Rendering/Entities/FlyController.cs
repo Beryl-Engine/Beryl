@@ -15,11 +15,11 @@ namespace Beryl.Rendering.Entities;
 [Entity]
 public class FlyController : Entity
 {
+	[ImplicitComponent]
+	public Camera Camera { get; set; } = null!;
+
 	public float Sensitivity { get; set; } = 0.0025f;
 	public float Speed { get; set; } = 5f;
-
-	[ImplicitComponent] 
-	protected Camera Camera { get; set; } = null!;
 
 	private float pitch;
 	private float yaw;

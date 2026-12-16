@@ -14,15 +14,17 @@ internal sealed class WebGPUFramebuffer : IFramebuffer
 	private readonly WebGPUDevice? device;
 	private readonly TextureView? colorView;
 	private readonly TextureView? depthView;
+	private readonly WebGpuSharp.Texture? ownedDepthTexture;
 	private readonly WebGpuSharp.TextureFormat format;
 
 	internal WebGPUFramebuffer(WebGPUDevice device) => this.device = device;
 
-	internal WebGPUFramebuffer(TextureView colorView, TextureView? depthView, WebGpuSharp.TextureFormat format)
+	internal WebGPUFramebuffer(TextureView colorView, TextureView? depthView, WebGpuSharp.TextureFormat format, WebGpuSharp.Texture? ownedDepthTexture = null)
 	{
 		this.colorView = colorView;
 		this.depthView = depthView;
 		this.format = format;
+		this.ownedDepthTexture = ownedDepthTexture;
 	}
 
 	internal TextureView ColorView => colorView ?? device!.GetCurrentView();
@@ -31,7 +33,11 @@ internal sealed class WebGPUFramebuffer : IFramebuffer
 	internal WebGpuSharp.TextureFormat Format => device?.SurfaceFormat ?? format;
 
 	/// <inheritdoc/>
-	public void Dispose() => device?.ReleaseCurrentTexture();
+	public void Dispose()
+	{
+		device?.ReleaseCurrentTexture();
+		ownedDepthTexture?.Destroy();
+	}
 }
 
 internal sealed class WebGPUShader(ShaderModule resource) : IShader
@@ -57,10 +63,12 @@ internal sealed class WebGPUBuffer(WebGpuSharp.Buffer resource, uint size) : IBu
 	}
 }
 
-internal sealed class WebGPUTexture(Texture resource, WebGpuSharp.TextureFormat format) : ITexture
+internal sealed class WebGPUTexture(Texture resource, WebGpuSharp.TextureFormat format, uint width, uint height) : ITexture
 {
 	internal Texture Resource { get; private set; } = resource;
 	internal WebGpuSharp.TextureFormat Format { get; } = format;
+	internal uint Width { get; } = width;
+	internal uint Height { get; } = height;
 
 	/// <inheritdoc/>
 	public void Dispose()
@@ -70,10 +78,12 @@ internal sealed class WebGPUTexture(Texture resource, WebGpuSharp.TextureFormat 
 	}
 }
 
-internal sealed class WebGPUTextureView(TextureView resource, WebGpuSharp.TextureFormat format) : ITextureView
+internal sealed class WebGPUTextureView(TextureView resource, WebGpuSharp.TextureFormat format, uint width, uint height) : ITextureView
 {
 	internal TextureView Resource { get; private set; } = resource;
 	internal WebGpuSharp.TextureFormat Format { get; } = format;
+	internal uint Width { get; } = width;
+	internal uint Height { get; } = height;
 
 	/// <inheritdoc/>
 	public void Dispose() => Resource = null!;

@@ -84,14 +84,14 @@ internal sealed class WebGPUResourceFactory(WebGPUDevice device) : IResourceFact
 				new Extent3D(key.Width, key.Height, 1));
 		}
 
-		return new WebGPUTexture(texture, ToWebGPU(key.Format));
+		return new WebGPUTexture(texture, ToWebGPU(key.Format), key.Width, key.Height);
 	}
 
 	/// <inheritdoc/>
 	public ITextureView CreateTextureView(TextureViewDescriptor key)
 	{
 		var texture = (WebGPUTexture)key.Texture;
-		return new WebGPUTextureView(texture.Resource.CreateView(), texture.Format);
+		return new WebGPUTextureView(texture.Resource.CreateView(), texture.Format, texture.Width, texture.Height);
 	}
 
 	/// <inheritdoc/>
@@ -99,7 +99,24 @@ internal sealed class WebGPUResourceFactory(WebGPUDevice device) : IResourceFact
 	{
 		var color = (WebGPUTextureView)key.ColorTarget;
 		var depth = (WebGPUTextureView?)key.DepthTarget;
-		return new WebGPUFramebuffer(color.Resource, depth?.Resource, color.Format);
+
+		WebGpuSharp.Texture? depthTexture = null;
+		TextureView? depthView = depth?.Resource;
+
+		if (depthView == null && key.UseDepth)
+		{
+			depthTexture = device.Device.CreateTexture(new WebGpuSharp.TextureDescriptor
+			{
+				Size = new(color.Width, color.Height, 1),
+				Dimension = TextureDimension.D2,
+				Format = WebGpuSharp.TextureFormat.Depth32Float,
+				Usage = TextureUsage.RenderAttachment
+			});
+
+			depthView = depthTexture.CreateView();
+		}
+
+		return new WebGPUFramebuffer(color.Resource, depthView, color.Format, depthTexture);
 	}
 
 	/// <inheritdoc/>

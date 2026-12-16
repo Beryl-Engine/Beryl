@@ -33,10 +33,11 @@ public readonly ref struct BufferDescriptor(uint size, BufferUsage usage) : IAlw
 	public override int GetHashCode() => HashCode.Combine(Size, Usage);
 }
 
-public readonly ref struct FramebufferDescriptor(ITextureView colorTarget, ITextureView? depthTarget = null) : IAlwaysHashable
+public readonly ref struct FramebufferDescriptor(ITextureView colorTarget, ITextureView? depthTarget = null, bool useDepth = false) : IAlwaysHashable
 {
 	public readonly ITextureView ColorTarget = colorTarget;
 	public readonly ITextureView? DepthTarget = depthTarget;
+	public readonly bool UseDepth = useDepth;
 
 	/// <inheritdoc/>
 	public override int GetHashCode()
@@ -44,6 +45,7 @@ public readonly ref struct FramebufferDescriptor(ITextureView colorTarget, IText
 		var hash = new HashCode();
 		hash.Add(RuntimeHelpers.GetHashCode(ColorTarget));
 		hash.Add(DepthTarget is null ? 0 : RuntimeHelpers.GetHashCode(DepthTarget));
+		hash.Add(UseDepth);
 		return hash.ToHashCode();
 	}
 }

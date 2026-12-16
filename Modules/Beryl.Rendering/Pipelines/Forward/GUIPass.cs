@@ -12,6 +12,9 @@ namespace Beryl.Rendering.Pipelines.Forward;
 public class GUIPass : RenderPass
 {
 	/// <inheritdoc/>
+	public override bool RenderToSwapchain => true;
+
+	/// <inheritdoc/>
 	public override void Render(in RenderFrame frame, ICommandBuffer buffer)
 	{
 		foreach ((IClientRenderable Renderable, Matrix4x4 Transform) renderable in frame.Renderables)

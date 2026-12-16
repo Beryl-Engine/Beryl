@@ -6,10 +6,12 @@ using System.Runtime.InteropServices;
 using Beryl.Common;
 using Beryl.Math;
 using Beryl.RHI;
+using Beryl.RHI.Resources;
 using Beryl.Rendering.Components;
 using Beryl.Rendering.Pipelines;
 using Beryl.Rendering.Pipelines.Forward;
 using Beryl.Rendering.Resources;
+using Beryl.Rendering.Resources.Caches;
 
 using Silk.NET.Windowing;
 
@@ -50,10 +52,11 @@ public class RenderingModule : BaseModule
 		if (Camera.Main == null)
 			new Camera();
 
-		Matrix4x4 view = Camera.Main?.ViewMatrix ?? Matrix4x4.Identity;
-		Matrix4x4 projection = Camera.Main?.ProjectionMatrix ?? Matrix4x4.Identity;
+		Camera camera = Camera.Main!;
+		Matrix4x4 view = camera.ViewMatrix;
+		Matrix4x4 projection = camera.ProjectionMatrix;
 
-		ReadOnlySpan<byte> cameraBuffer = Shader.DefaultsProvider.GetCameraBuffer(Camera.Main!);
+		ReadOnlySpan<byte> cameraBuffer = Shader.DefaultsProvider.GetCameraBuffer(camera);
 
 		var frame = new RenderFrame()
 		{
@@ -61,12 +64,25 @@ public class RenderingModule : BaseModule
 			Projection = projection,
 			CameraBuffer = cameraBuffer,
 			Renderables = CollectionsMarshal.AsSpan(Renderables),
+			Target = GetTargetFramebuffer(camera.Target),
 		};
 
 		Pipeline.Render(in frame);
 		Renderables.Clear();
 
 		Present();
+	}
+
+	/// <summary> Resolves the framebuffer for a camera's target texture, or <see langword="null"/> if it should render to the swapchain. </summary>
+	private static IFramebuffer? GetTargetFramebuffer(Texture? target)
+	{
+		if (target == null || target.Width <= 0 || target.Height <= 0)
+			return null;
+
+		FrameCountedResource<ITexture> texture = TextureCache.Instance.GetOrCreate(new TextureDescriptor((uint)target.Width, (uint)target.Height, target.Format, target.Data.AsSpan(), target.ID));
+		FrameCountedResource<ITextureView> view = TextureViewCache.Instance.GetOrCreate(new TextureViewDescriptor(texture.Resource));
+
+		return FramebufferCache.Instance.GetOrCreate(new FramebufferDescriptor(view.Resource, useDepth: true)).Resource;
 	}
 
 	/// <summary> Presents the current frame. </summary>

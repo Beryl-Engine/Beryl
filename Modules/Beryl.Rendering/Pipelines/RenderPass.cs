@@ -13,6 +13,9 @@ public abstract class RenderPass
 	/// <summary> The <see cref="RenderPipeline"/> that owns this <see cref="RenderPass"/>. </summary>
 	public RenderPipeline Pipeline { get; init; } = null!;
 
+	/// <summary> Whether this pass renders to the swapchain instead of the camera target. </summary>
+	public virtual bool RenderToSwapchain => false; // Kinda hacky
+
 	/// <summary> Performs rendering operations. </summary>
 	/// <remarks> This method is called by <see cref="RenderPass.Execute(in RenderFrame)"/>. </remarks>
 	public abstract void Render(in RenderFrame frame, ICommandBuffer buffer);

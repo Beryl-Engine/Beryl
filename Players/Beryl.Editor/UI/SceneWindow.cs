@@ -1,8 +1,12 @@
 // This file is part of the Beryl Game Engine.
 // Licensed under the MIT license. (https://github.com/Beryl-Engine/Beryl/blob/main/LICENSE)
 
+using Beryl.GUI.Layouts;
 using Beryl.GUI.Widgets;
+using Beryl.Math;
+using Beryl.Rendering.Entities;
 using Beryl.Rendering.Resources;
+using Beryl.RHI.Resources;
 
 namespace Beryl.Editor.UI;
 
@@ -14,14 +18,54 @@ internal sealed class SceneWindow : DockableWindow
 	/// <inheritdoc/>
 	public override Texture Icon { get; } = Icons.Landscape;
 
+	private readonly FlyController flyController;
+	private readonly TextureDisplay sceneView;
+
+	private int width = 1;
+	private int height = 1;
+
 	public SceneWindow()
 	{
-		TextureDisplay sceneView = new()
+		flyController = new()
 		{
-			HorizontalSizePolicy = GUI.Layouts.SizePolicy.Expanding,
-			VerticalSizePolicy = GUI.Layouts.SizePolicy.Expanding
+			Name = "Scene Window Camera"
+		};
+
+		Texture view = new(width, height, TextureFormat.RGBA8);
+		flyController.Camera.Target = view;
+
+		sceneView = new TextureDisplay()
+		{
+			Texture = view,
+			HorizontalSizePolicy = SizePolicy.Expanding,
+			VerticalSizePolicy = SizePolicy.Expanding
+		};
+
+		Content.Layout = new ListLayout(ListLayout.ListDirection.Vertical, 5f)
+		{
+			HorizontalAlignment = ListLayout.AxisAlignment.Stretch
 		};
 
 		Content.Children.Add(sceneView);
+	}
+
+	/// <inheritdoc/>
+	public override void Update()
+	{
+		base.Update();
+
+		Vector2 size = sceneView.Bounds.Size;
+		int newWidth = (int)size.X;
+		int newHeight = (int)size.Y;
+
+		if (newWidth <= 0 || newHeight <= 0 || (newWidth == width && newHeight == height))
+			return;
+
+		width = newWidth;
+		height = newHeight;
+
+		Texture view = new(newWidth, newHeight, TextureFormat.RGBA8);
+		flyController.Camera.Target = view;
+		sceneView.Texture = view;
 	}
 }
