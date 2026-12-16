@@ -4,8 +4,10 @@
 using Beryl.Common;
 using Beryl.GUI.Layouts;
 using Beryl.GUI.Widgets;
+using Beryl.Math;
 using Beryl.Rendering.Resources;
 using Beryl.Scenes;
+using Beryl.Scenes.Entities;
 
 namespace Beryl.Editor.UI;
 
@@ -16,6 +18,8 @@ internal sealed class HierarchyWindow : DockableWindow
 
 	/// <inheritdoc/>
 	public override Texture Icon { get; } = Icons.Flowchart;
+
+	public Dictionary<Entity, Button> Buttons { get; } = new();
 
 	public HierarchyWindow()
 	{
@@ -36,11 +40,24 @@ internal sealed class HierarchyWindow : DockableWindow
 
 		Content.Children.Add(background);
 
+		BerylEditor.SelectionChanged += (selection) =>
+		{
+			if (BerylEditor.Selection != null)
+				Buttons[BerylEditor.Selection].Style.BackgroundColor = Color.Transparent;
+
+			if (selection == null)
+				return;
+
+			if (Buttons.TryGetValue(selection, out Button? button))
+				button.Style.BackgroundColor = Color.FromHex("#2297f3");
+		};
+
 		foreach (var entity in scene.CurrentScene.Entities)
 		{
-			Widget nameArea = new()
+			Button nameArea = new()
 			{
-				HorizontalSizePolicy = SizePolicy.Expanding,
+				Name = "hierarchyButton",
+				HorizontalSizePolicy = SizePolicy.Maximum,
 				Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 6) { HorizontalAlignment = ListLayout.AxisAlignment.Center },
 
 				Children =
@@ -49,6 +66,10 @@ internal sealed class HierarchyWindow : DockableWindow
 					new Label(entity.Name),
 				}
 			};
+
+			Buttons.Add(entity, nameArea);
+
+			nameArea.Pressed += () => BerylEditor.Selection = entity;
 
 			background.Children.Add(nameArea);
 		}

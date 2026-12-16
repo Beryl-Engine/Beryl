@@ -7,6 +7,13 @@ Button
 	text-align: center;
 }
 
+#hierarchyEntity
+{
+	radius: 0;
+	padding: 0;
+	background-color: #FFFFF;
+}
+
 Label
 {
 	background-color: #00000000;

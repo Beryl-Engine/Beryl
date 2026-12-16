@@ -19,6 +19,8 @@ internal sealed class InspectorWindow : DockableWindow
 		Label entityName = new("Entity");
 		entityName.Style.FontWeight = GUI.Styles.FontWeight.Bold;
 
+		BerylEditor.SelectionChanged += (selection) => entityName.Text = selection?.Name ?? "Entity";
+
 		Content.Children.Add(entityName);
 	}
 }
