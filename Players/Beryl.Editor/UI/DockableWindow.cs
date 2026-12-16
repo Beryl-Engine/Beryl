@@ -28,8 +28,8 @@ public abstract class DockableWindow : Widget, IDockable
 		};
 
 		PreferredSize = new(300, 500);
-		HorizontalSizePolicy = SizePolicy.Fixed;
-		VerticalSizePolicy = SizePolicy.Fixed;
+		HorizontalSizePolicy = SizePolicy.Maximum;
+		VerticalSizePolicy = SizePolicy.Maximum;
 
 		Button tab = new(Title)
 		{

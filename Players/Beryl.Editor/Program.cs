@@ -130,7 +130,7 @@ internal sealed class Program
 				SceneWindow sceneWindow = new()
 				{
 					DockArea = DockLayout.DockArea.Top,
-					PreferredSize = new(0, 600)
+					PreferredSize = new(0, 1300)
 				};
 
 				InspectorWindow inspectorWindow = new()
@@ -138,9 +138,16 @@ internal sealed class Program
 					DockArea = DockLayout.DockArea.Right
 				};
 
+				AssetBrowserWindow assetBrowserWindow = new()
+				{
+					DockArea = DockLayout.DockArea.Bottom
+				};
+
 				DockLayout workspaceDock = new();
 				workspaceDock.SetCorner(DockLayout.DockCorner.TopLeft, DockLayout.DockArea.Left);
 				workspaceDock.SetCorner(DockLayout.DockCorner.TopRight, DockLayout.DockArea.Right);
+				workspaceDock.SetCorner(DockLayout.DockCorner.BottomLeft, DockLayout.DockArea.Left);
+				workspaceDock.SetCorner(DockLayout.DockCorner.BottomRight, DockLayout.DockArea.Right);
 
 				Widget workspace = new()
 				{
@@ -153,6 +160,7 @@ internal sealed class Program
 				workspace.Children.Add(showcaseWindow);
 				workspace.Children.Add(inspectorWindow);
 				workspace.Children.Add(sceneWindow);
+				workspace.Children.Add(assetBrowserWindow);
 
 				bottomAnchor.Children.Add(new StatusBar());
 
