@@ -72,7 +72,7 @@ internal sealed class WebGPUResourceFactory(WebGPUDevice device) : IResourceFact
 				Size = new(key.Width, key.Height, 1),
 				Dimension = TextureDimension.D2,
 				Format = ToWebGPU(key.Format),
-				Usage = TextureUsage.TextureBinding | TextureUsage.CopyDst
+				Usage = TextureUsage.TextureBinding | TextureUsage.CopyDst | TextureUsage.RenderAttachment
 			});
 
 		if (!key.Data.IsEmpty)
@@ -84,11 +84,23 @@ internal sealed class WebGPUResourceFactory(WebGPUDevice device) : IResourceFact
 				new Extent3D(key.Width, key.Height, 1));
 		}
 
-		return new WebGPUTexture(texture);
+		return new WebGPUTexture(texture, ToWebGPU(key.Format));
 	}
 
 	/// <inheritdoc/>
-	public ITextureView CreateTextureView(TextureViewDescriptor key) => new WebGPUTextureView(((WebGPUTexture)key.Texture).Resource.CreateView());
+	public ITextureView CreateTextureView(TextureViewDescriptor key)
+	{
+		var texture = (WebGPUTexture)key.Texture;
+		return new WebGPUTextureView(texture.Resource.CreateView(), texture.Format);
+	}
+
+	/// <inheritdoc/>
+	public IFramebuffer CreateFramebuffer(FramebufferDescriptor key)
+	{
+		var color = (WebGPUTextureView)key.ColorTarget;
+		var depth = (WebGPUTextureView?)key.DepthTarget;
+		return new WebGPUFramebuffer(color.Resource, depth?.Resource, color.Format);
+	}
 
 	/// <inheritdoc/>
 	public ISampler CreateSampler(SamplerDescriptor key) => new WebGPUSampler(device.Device.CreateSampler(new WebGpuSharp.SamplerDescriptor
@@ -209,12 +221,12 @@ internal sealed class WebGPUResourceFactory(WebGPUDevice device) : IResourceFact
 				FrontFace = FrontFace.CW,
 				CullMode = key.CullingMode switch { CullingMode.Back => CullMode.Back, CullingMode.Front => CullMode.Front, _ => CullMode.None }
 			},
-			DepthStencil = new()
+			DepthStencil = output.HasDepth ? new()
 			{
 				Format = WebGpuSharp.TextureFormat.Depth32Float,
 				DepthWriteEnabled = key.DepthInfo.WriteDepth ? OptionalBool.True : OptionalBool.False,
 				DepthCompare = ToWebGPU(key.DepthInfo.DepthComparison)
-			}
+			} : null
 		}));
 	}
 

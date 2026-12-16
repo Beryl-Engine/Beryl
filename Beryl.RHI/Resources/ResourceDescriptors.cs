@@ -33,6 +33,21 @@ public readonly ref struct BufferDescriptor(uint size, BufferUsage usage) : IAlw
 	public override int GetHashCode() => HashCode.Combine(Size, Usage);
 }
 
+public readonly ref struct FramebufferDescriptor(ITextureView colorTarget, ITextureView? depthTarget = null) : IAlwaysHashable
+{
+	public readonly ITextureView ColorTarget = colorTarget;
+	public readonly ITextureView? DepthTarget = depthTarget;
+
+	/// <inheritdoc/>
+	public override int GetHashCode()
+	{
+		var hash = new HashCode();
+		hash.Add(RuntimeHelpers.GetHashCode(ColorTarget));
+		hash.Add(DepthTarget is null ? 0 : RuntimeHelpers.GetHashCode(DepthTarget));
+		return hash.ToHashCode();
+	}
+}
+
 public readonly ref struct DepthInfo(bool writeDepth = true, ComparisonMode depthComparison = ComparisonMode.Less)
 {
 	public readonly bool WriteDepth = writeDepth;
@@ -251,8 +266,6 @@ public readonly ref struct ShaderDescriptor(ReadOnlySpan<byte> bytecode, ShaderS
 		if (ResourceID is Guid id)
 			return HashCode.Combine(id, Stage);
 
-		// We cant hash all the bytecode because that would be VERY expensive so we just hash the first and last 16 bytes
-		// This will cause collisions in the future!!!!!! someone who knows what theyre doing: help !!!!!!
 		var hash = new HashCode();
 
 		hash.Add(Stage);

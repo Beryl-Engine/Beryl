@@ -25,6 +25,9 @@ public interface IResourceFactory
 	/// <summary> Creates a new <see cref="ITextureView"/> using the given <see cref="TextureViewDescriptor"/> information. </summary>
 	ITextureView CreateTextureView(TextureViewDescriptor key);
 
+	/// <summary> Creates a new <see cref="IFramebuffer"/> using the given <see cref="FramebufferDescriptor"/> information. </summary>
+	IFramebuffer CreateFramebuffer(FramebufferDescriptor key);
+
 	/// <summary> Creates a new <see cref="ISampler"/> using the given <see cref="SamplerDescriptor"/> information. </summary>
 	ISampler CreateSampler(SamplerDescriptor key);
 

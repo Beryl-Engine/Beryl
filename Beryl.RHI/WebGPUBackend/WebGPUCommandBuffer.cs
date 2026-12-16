@@ -249,6 +249,7 @@ internal sealed class WebGPUCommandBuffer(WebGPUDevice device) : ICommandBuffer
 
 		EndPass();
 
+		TextureView? depthView = target.DepthView;
 		renderPass = encoder.BeginRenderPass(new RenderPassDescriptor
 		{
 			ColorAttachments = [new RenderPassColorAttachment
@@ -258,13 +259,13 @@ internal sealed class WebGPUCommandBuffer(WebGPUDevice device) : ICommandBuffer
 				StoreOp = StoreOp.Store,
 				ClearValue = color.GetValueOrDefault()
 			}],
-			DepthStencilAttachment = new RenderPassDepthStencilAttachment
+			DepthStencilAttachment = depthView is { } view ? new RenderPassDepthStencilAttachment
 			{
-				View = target.DepthView,
+				View = view,
 				DepthLoadOp = depth.HasValue ? LoadOp.Clear : LoadOp.Load,
 				DepthStoreOp = StoreOp.Store,
 				DepthClearValue = depth.GetValueOrDefault(1)
-			}
+			} : null
 		});
 
 		rendering = true;
