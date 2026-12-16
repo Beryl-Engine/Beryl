@@ -54,18 +54,19 @@ internal sealed class HierarchyWindow : DockableWindow
 
 		foreach (var entity in scene.CurrentScene.Entities)
 		{
-			Button nameArea = new()
+			Button nameArea = new(entity.Name)
 			{
 				Name = "hierarchyButton",
-				HorizontalSizePolicy = SizePolicy.Maximum,
+				HorizontalSizePolicy = SizePolicy.Expanding,
 				Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 6) { HorizontalAlignment = ListLayout.AxisAlignment.Center },
-
-				Children =
-				{
-					new TextureDisplay(Icons.Stacks) { PreferredSize = new(16, 16) },
-					new Label(entity.Name),
-				}
 			};
+
+			// Hack whilst styling is broken
+			nameArea.Style.Padding = new(2);
+			nameArea.Style.Radius = new(0);
+			nameArea.Style.BackgroundColor = Color.Transparent;
+
+			nameArea.Children.Insert(0, new TextureDisplay(Icons.Stacks) { PreferredSize = new(16, 16) });
 
 			Buttons.Add(entity, nameArea);
 

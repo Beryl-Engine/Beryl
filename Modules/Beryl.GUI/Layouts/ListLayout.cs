@@ -138,7 +138,9 @@ public class ListLayout : Layout
 		{
 			Widget child = Widgets[i];
 
-			float crossSize = crossAlignment == AxisAlignment.Stretch ? Mathematics.Clamp(crossAvailable, CrossMinimum(child), CrossMaximum(child)) : Mathematics.Clamp(CrossPreferred(child), CrossMinimum(child), CrossMaximum(child));
+			bool expands = SizeRequest.Expands(vertical ? child.HorizontalSizePolicy : child.VerticalSizePolicy);
+
+			float crossSize = crossAlignment == AxisAlignment.Stretch || expands ? Mathematics.Clamp(crossAvailable, CrossMinimum(child), CrossMaximum(child)) : Mathematics.Clamp(CrossPreferred(child), CrossMinimum(child), CrossMaximum(child));
 
 			float crossOffset = crossAlignment switch
 			{
