@@ -38,7 +38,7 @@ internal sealed class Program
 
 			FlyController flyController = new()
 			{
-				Name = "Camera"
+				Name = "Editor Camera"
 			};
 
 			Prop cube = new()
@@ -122,17 +122,26 @@ internal sealed class Program
 					Layout = new AnchorLayout(AnchorLayout.AnchorPoint.BottomLeft),
 				};
 
-				HierarchyWindow hierarchyWindow = new();
-				hierarchyWindow.DockArea = DockLayout.DockArea.Left;
+				HierarchyWindow hierarchyWindow = new()
+				{
+					DockArea = DockLayout.DockArea.Left
+				};
 
-				ShowcaseWindow showcaseWindow = new();
-				showcaseWindow.DockArea = DockLayout.DockArea.Left;
+				ShowcaseWindow showcaseWindow = new()
+				{
+					DockArea = DockLayout.DockArea.Left
+				};
 
-				SceneWindow sceneWindow = new();
-				sceneWindow.DockArea = DockLayout.DockArea.Top;
+				SceneWindow sceneWindow = new()
+				{
+					DockArea = DockLayout.DockArea.Top,
+					PreferredSize = new(0, 600)
+				};
 
-				InspectorWindow inspectorWindow = new();
-				inspectorWindow.DockArea = DockLayout.DockArea.Right;
+				InspectorWindow inspectorWindow = new()
+				{
+					DockArea = DockLayout.DockArea.Right
+				};
 
 				DockLayout workspaceDock = new();
 				workspaceDock.SetCorner(DockLayout.DockCorner.TopLeft, DockLayout.DockArea.Left);

@@ -1,6 +1,7 @@
 // This file is part of the Beryl Game Engine.
 // Licensed under the MIT license. (https://github.com/Beryl-Engine/Beryl/blob/main/LICENSE)
 
+using Beryl.Common;
 using Beryl.Math;
 using Beryl.Rendering.Resources;
 using Beryl.Scenes.Components;
@@ -13,7 +14,17 @@ public class Camera : Component
 	public float FOV { get; set; } = Mathematics.PI / 3f;
 
 	/// <summary> The aspect ratio. </summary>
-	public float AspectRatio { get; set; } = 16f / 9f;
+	public float AspectRatio
+	{
+		get
+		{
+			if (Target != null)
+				return Target.Width / (float)Target.Height; // Float to avoid int division
+
+			return field;
+		}
+		set => field = value;
+	} = 16f / 9f;
 
 	/// <summary> The near plane. </summary>
 	public float ZNear { get; set; } = 0.1f;
@@ -28,11 +39,7 @@ public class Camera : Component
 	public static Camera? Main { get; private set; }
 
 	/// <summary> Gets the view <see cref="Matrix4x4"/> for this Camera. </summary>
-	public Matrix4x4 ViewMatrix => Matrix4x4.LookAt(
-				Entity.Transform.Position,
-				Entity.Transform.Position + Entity.Transform.Forward,
-				Vector3.Up
-			);
+	public Matrix4x4 ViewMatrix => Matrix4x4.LookAt(Entity.Transform.Position, Entity.Transform.Position + Entity.Transform.Forward, Vector3.Up);
 
 	/// <summary> Gets the projection <see cref="Matrix4x4"/> for this Camera. </summary>
 	public Matrix4x4 ProjectionMatrix
@@ -79,5 +86,14 @@ public class Camera : Component
 	public Camera()
 	{
 		Main = this;
+	}
+
+	/// <inheritdoc/>
+	public override void Update()
+	{
+		base.Update();
+
+		if (Main == this)
+			AspectRatio = Application.Window.Size.X / (float)Application.Window.Size.Y; // Float to avoid int division
 	}
 }
