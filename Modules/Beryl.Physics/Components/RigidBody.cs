@@ -59,12 +59,21 @@ public class RigidBody : Component
 		Colliders.CollectionChanged += OnCollidersModified;
 	}
 
+	private Vector3 syncedPosition;
+	private Quaternion syncedRotation = Quaternion.Identity;
+
 	/// <inheritdoc/>
 	public override void Start()
 	{
 		base.Start();
 
-		InternalBody?.Position = Entity.Transform.Position;
+		if (InternalBody == null)
+			return;
+
+		syncedPosition = Entity.Transform.Position;
+		syncedRotation = Entity.Transform.Rotation;
+		InternalBody.Position = syncedPosition;
+		InternalBody.Orientation = syncedRotation;
 	}
 
 	/// <inheritdoc/>
@@ -75,8 +84,18 @@ public class RigidBody : Component
 		if (InternalBody == null)
 			return;
 
-		Entity.Transform.Position = InternalBody.Position;
-		Entity.Transform.Rotation = InternalBody.Orientation;
+		if (Entity.Transform.Position != syncedPosition)
+			InternalBody.Position = Entity.Transform.Position;
+		else
+			Entity.Transform.Position = InternalBody.Position;
+
+		if (Entity.Transform.Rotation != syncedRotation)
+			InternalBody.Orientation = Entity.Transform.Rotation;
+		else
+			Entity.Transform.Rotation = InternalBody.Orientation;
+
+		syncedPosition = Entity.Transform.Position;
+		syncedRotation = Entity.Transform.Rotation;
 	}
 
 	/// <inheritdoc/>
