@@ -1,8 +1,15 @@
 // This file is part of the Beryl Game Engine.
 // Licensed under the MIT license. (https://github.com/Beryl-Engine/Beryl/blob/main/LICENSE)
 
+using System.Reflection;
+
+using Beryl.Assemblies;
+using Beryl.Editor.Inspectors;
+using Beryl.GUI.Layouts;
 using Beryl.GUI.Widgets;
 using Beryl.Rendering.Resources;
+using Beryl.Scenes.Entities;
+using Beryl.Serialization.Attributes;
 
 namespace Beryl.Editor.UI;
 
@@ -16,11 +23,196 @@ internal sealed class InspectorWindow : DockableWindow
 
 	public InspectorWindow()
 	{
-		Label entityName = new("Entity");
-		entityName.Style.FontWeight = GUI.Styles.FontWeight.Bold;
+		Widget inspectorRoot = new()
+		{
+			IsVisible = false,
+			HorizontalSizePolicy = SizePolicy.Expanding,
+			VerticalSizePolicy = SizePolicy.Expanding
+		};
 
-		BerylEditor.SelectionChanged += (selection) => entityName.Text = selection?.Name ?? "Entity";
+		Content.Children.Add(inspectorRoot);
 
-		Content.Children.Add(entityName);
+		BerylEditor.SelectionChanged += (selection) =>
+		{
+			if (selection != null)
+			{
+				inspectorRoot.IsVisible = true;
+				inspectorRoot.Children.Clear();
+				inspectorRoot.Children.Add(BuildInspector(selection));
+			}
+			else
+			{
+				inspectorRoot.IsVisible = false;
+				return;
+			}
+		};
+	}
+
+	// This is all very poorly performing and is mostly placeholder
+
+	public static Widget BuildInspector(Entity entity)
+	{
+		Checkbox enableCheck = new() { IsChecked = entity.Enabled };
+		enableCheck.Checked += () => entity.Enabled = true;
+		enableCheck.Unchecked += () => entity.Enabled = false;
+
+		Widget title = new()
+		{
+			Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 5f) { VerticalAlignment = ListLayout.AxisAlignment.Center },
+			HorizontalSizePolicy = SizePolicy.Expanding,
+			Children =
+			{
+				new TextureDisplay(Icons.Cube) { PreferredSize = new(28, 28) },
+				new Label(entity.Name) { HorizontalSizePolicy = SizePolicy.Maximum },
+				enableCheck
+			}
+		};
+
+		Label transformLabel = new("Transform");
+		transformLabel.Style.FontWeight = GUI.Styles.FontWeight.Bold;
+
+		Widget transformEditor = new()
+		{
+			Layout = new ListLayout(ListLayout.ListDirection.Vertical, 5f) { VerticalAlignment = ListLayout.AxisAlignment.Center },
+			HorizontalSizePolicy = SizePolicy.Expanding,
+			Children =
+			{
+				transformLabel
+			}
+		};
+
+		transformEditor.Children.Add(BuildInspector(entity.Transform));
+
+
+		Widget inspector = new()
+		{
+			Layout = new ListLayout(ListLayout.ListDirection.Vertical, 5f),
+			Children =
+			{
+				title,
+				transformEditor
+			}
+		};
+
+		return inspector;
+	}
+
+	public static Widget BuildInspector(object obj) => BuildInspector(obj, new HashSet<object>(ReferenceEqualityComparer.Instance));
+
+	private static Widget BuildInspector(object obj, HashSet<object> visited)
+	{
+		bool trackVisited = !obj.GetType().IsValueType;
+		if (trackVisited && !visited.Add(obj))
+		{
+			return new Widget
+			{
+				Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 5f),
+				HorizontalSizePolicy = SizePolicy.Expanding
+			};
+		}
+
+		try
+		{
+			List<(Widget Widget, bool IsNested)> propertyWidgets = new();
+
+			foreach (PropertyInfo property in obj.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
+			{
+				if (!property.CanRead || property.GetIndexParameters().Length > 0)
+					continue;
+
+				if (property.GetCustomAttribute<DontSerializeAttribute>() != null)
+					continue;
+
+				if (!property.CanWrite && property.GetCustomAttribute<AlwaysSerializeAttribute>() == null)
+					continue;
+
+				object? value = property.GetValue(obj);
+				if (value == null)
+					continue;
+
+				Widget? propertyWidget = BuildPropertyInspector(property, value);
+				if (propertyWidget != null)
+				{
+					propertyWidgets.Add((propertyWidget, false));
+					continue;
+				}
+
+				if (!IsNestedObject(property.PropertyType))
+					continue;
+
+				Widget nestedInspector = BuildInspector(value, visited);
+				if (nestedInspector.Children.Count == 0)
+					continue;
+
+				Label propertyLabel = new(property.Name);
+				Widget propertyGroup = new()
+				{
+					Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 5f) { VerticalAlignment = ListLayout.AxisAlignment.Center },
+					HorizontalSizePolicy = SizePolicy.Expanding,
+					Children =
+					{
+						propertyLabel,
+						nestedInspector
+					}
+				};
+
+				propertyWidgets.Add((propertyGroup, true));
+			}
+
+			Widget inspector = new()
+			{
+				Layout = new ListLayout(propertyWidgets.Any(w => w.IsNested) ? ListLayout.ListDirection.Vertical : ListLayout.ListDirection.Horizontal, 5f) { VerticalAlignment = ListLayout.AxisAlignment.Center },
+				HorizontalSizePolicy = SizePolicy.Expanding
+			};
+
+			foreach (var propertyWidget in propertyWidgets)
+				inspector.Children.Add(propertyWidget.Widget);
+
+			return inspector;
+		}
+		finally
+		{
+			if (trackVisited)
+				visited.Remove(obj);
+		}
+	}
+
+	private static bool IsNestedObject(Type type) => !type.IsPrimitive && !type.IsEnum && type != typeof(string) && type != typeof(decimal);
+
+	private static Widget? BuildPropertyInspector(PropertyInfo property, object value)
+	{
+		Type? inspectorType = GetInspectorType(property.PropertyType);
+		if (inspectorType == null)
+			return null;
+
+		object? inspector = Activator.CreateInstance(inspectorType);
+		if (inspector == null)
+			return null;
+
+		MethodInfo? buildMethod = inspectorType.GetMethod(nameof(Inspector<object>.BuildInspector));
+		return buildMethod?.Invoke(inspector, new[] { property, value }) as Widget;
+	}
+
+	private static Type? GetInspectorType(Type propertyType)
+	{
+		for (Type? type = propertyType; type != null && type != typeof(object); type = type.BaseType)
+		{
+			foreach (var assembly in Reflection.GameAssemblies)
+			{
+				foreach (Type candidate in assembly.Types)
+				{
+					if (!candidate.IsClass || candidate.IsAbstract || candidate.IsGenericTypeDefinition || candidate.GetCustomAttribute<InspectorAttribute>() == null)
+						continue;
+
+					for (Type? baseType = candidate.BaseType; baseType != null; baseType = baseType.BaseType)
+					{
+						if (baseType.IsGenericType && baseType.GetGenericTypeDefinition() == typeof(Inspector<>) && baseType.GetGenericArguments()[0] == type)
+							return candidate;
+					}
+				}
+			}
+		}
+
+		return null;
 	}
 }

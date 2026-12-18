@@ -38,9 +38,7 @@ public class Entity
 
 	/// <summary> The components attached to the entity. </summary>
 	protected IReadOnlyList<Component> Components => components;
-
-	[AlwaysSerialize]
-	private readonly List<Component> components = new();
+	[AlwaysSerialize] private readonly List<Component> components = new();
 
 	/// <summary> Initializes a new instance of the <see cref="Entity"/> class. </summary>
 	public Entity()
