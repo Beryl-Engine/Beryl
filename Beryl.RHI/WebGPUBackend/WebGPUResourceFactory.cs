@@ -1,6 +1,7 @@
 // This file is part of the Beryl Game Engine.
 // Licensed under the MIT license. (https://github.com/Beryl-Engine/Beryl/blob/main/LICENSE)
 
+using Beryl.Math;
 using Beryl.RHI.Resources;
 using WebGpuSharp;
 
@@ -262,7 +263,7 @@ internal sealed class WebGPUResourceFactory(WebGPUDevice device) : IResourceFact
 	{
 		int count = 0;
 		foreach (var group in groups)
-			count = System.Math.Max(count, checked((int)group.Set + 1));
+			count = Mathematics.Max(count, checked((int)group.Set + 1));
 
 		BindGroupLayout[] layouts = new BindGroupLayout[count];
 		foreach (var group in groups)

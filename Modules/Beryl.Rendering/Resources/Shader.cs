@@ -5,6 +5,7 @@ using Beryl.Common;
 using Beryl.Common.Resources;
 using Beryl.Common.Resources.DefaultProvider;
 using Beryl.Common.Utility;
+using Beryl.Math;
 using Beryl.Rendering.Resources.Caches;
 using Beryl.RHI;
 using Beryl.RHI.Resources;
@@ -307,7 +308,7 @@ public class Shader : Resource
 	{
 		ReadOnlySpan<byte> bytes = MemoryMarshal.AsBytes(buffer);
 
-		byte[] data = new byte[System.Math.Max(4, (bytes.Length + 3) & ~3)];
+		byte[] data = new byte[Mathematics.Max(4, (bytes.Length + 3) & ~3)];
 		bytes.CopyTo(data);
 
 		NamedBufferCache.Instance.GetOrCreateStorageBuffer(name, (uint)data.Length);

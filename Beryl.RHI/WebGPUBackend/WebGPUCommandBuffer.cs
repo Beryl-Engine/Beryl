@@ -1,6 +1,7 @@
 // This file is part of the Beryl Game Engine.
 // Licensed under the MIT license. (https://github.com/Beryl-Engine/Beryl/blob/main/LICENSE)
 
+using Beryl.Math;
 using Beryl.RHI.Resources;
 using WebGpuSharp;
 
@@ -186,7 +187,7 @@ internal sealed class WebGPUCommandBuffer(WebGPUDevice device) : ICommandBuffer
 			uploadBufferIndex++;
 		}
 
-		int capacity = System.Math.Max(64 * 1024, length);
+		int capacity = Mathematics.Max(64 * 1024, length);
 		var resource = device.Device.CreateBuffer(new WebGpuSharp.BufferDescriptor
 		{
 			Size = (ulong)capacity,

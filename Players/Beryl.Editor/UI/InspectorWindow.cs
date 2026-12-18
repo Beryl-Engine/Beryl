@@ -57,6 +57,14 @@ internal sealed class InspectorWindow : DockableWindow
 		enableCheck.Checked += () => entity.Enabled = true;
 		enableCheck.Unchecked += () => entity.Enabled = false;
 
+		LineEdit nameEdit = new()
+		{
+			Text = entity.Name,
+			HorizontalSizePolicy = SizePolicy.Expanding
+		};
+
+		nameEdit.TextChanged += () => entity.Name = nameEdit.Text;
+
 		Widget title = new()
 		{
 			Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 5f) { VerticalAlignment = ListLayout.AxisAlignment.Center },
@@ -64,7 +72,7 @@ internal sealed class InspectorWindow : DockableWindow
 			Children =
 			{
 				new TextureDisplay(Icons.Cube) { PreferredSize = new(28, 28) },
-				new Label(entity.Name) { HorizontalSizePolicy = SizePolicy.Maximum },
+				nameEdit,
 				enableCheck
 			}
 		};

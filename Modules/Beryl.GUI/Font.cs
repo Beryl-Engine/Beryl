@@ -83,10 +83,10 @@ public class Font : Resource
 				float right = left + inkWidth;
 				float bottom = top + inkHeight;
 
-				minX = System.MathF.Min(minX, left);
-				minY = System.MathF.Min(minY, top);
-				maxX = System.MathF.Max(maxX, right);
-				maxY = System.MathF.Max(maxY, bottom);
+				minX = Mathematics.Min(minX, left);
+				minY = Mathematics.Min(minY, top);
+				maxX = Mathematics.Max(maxX, right);
+				maxY = Mathematics.Max(maxY, bottom);
 			}
 
 			penX += glyph.Advance;

@@ -3,6 +3,7 @@
 
 
 using Beryl.Common;
+using Beryl.Math;
 using Beryl.RHI.Resources;
 
 namespace Beryl.Rendering.Resources.Caches;
@@ -19,7 +20,7 @@ public sealed class NamedBufferCache : ResourceCache<NamedBufferCache, NamedBuff
 	/// <summary> Gets or creates the storage buffer named <paramref name="name"/>. </summary>
 	public FrameCountedResource<IBuffer> GetOrCreateStorageBuffer(string name, uint size)
 	{
-		size = System.Math.Max(size, 4);
+		size = Mathematics.Max(size, (uint)4);
 
 		var key = new NamedBufferDescriptor(name, size, StorageBufferUsage);
 		FrameCountedResource<IBuffer> buffer = GetOrCreate(key);

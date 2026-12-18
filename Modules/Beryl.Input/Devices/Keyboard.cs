@@ -16,6 +16,11 @@ public sealed class Keyboard : IInputDevice
 		Space,
 		Enter,
 		Backspace,
+		Delete,
+		Left,
+		Right,
+		Home,
+		End,
 		Escape
 	}
 
@@ -52,6 +57,11 @@ public sealed class Keyboard : IInputDevice
 		{ Key.Space, Silk.NET.Input.Key.Space },
 		{ Key.Enter, Silk.NET.Input.Key.Enter },
 		{ Key.Backspace, Silk.NET.Input.Key.Backspace },
+		{ Key.Delete, Silk.NET.Input.Key.Delete },
+		{ Key.Left, Silk.NET.Input.Key.Left },
+		{ Key.Right, Silk.NET.Input.Key.Right },
+		{ Key.Home, Silk.NET.Input.Key.Home },
+		{ Key.End, Silk.NET.Input.Key.End },
 		{ Key.Escape, Silk.NET.Input.Key.Escape }
 	};
 
@@ -60,12 +70,16 @@ public sealed class Keyboard : IInputDevice
 	private readonly Dictionary<Key, bool> previousState = new();
 	private readonly Dictionary<Key, bool> currentState = new();
 
+	/// <summary> Called when a character is typed on this <see cref="Keyboard"/>. </summary>
+	public event Action<char>? CharacterTyped;
+
 	/// <summary> The underlying Silk.NET <see cref="IKeyboard"/>. </summary>
 	internal IKeyboard InternalKeyboard { get; }
 
 	public Keyboard(IKeyboard keyboard)
 	{
 		InternalKeyboard = keyboard;
+		keyboard.KeyChar += (_, character) => CharacterTyped?.Invoke(character);
 
 		foreach (var key in keyMap.Keys)
 		{

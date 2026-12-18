@@ -9,3 +9,11 @@ Button
 	radius: 5;
 	padding: 4;
 }
+
+LineEdit
+{
+	background-color: #FFF;
+	color: #000;
+	radius: 3;
+	padding: 4 6;
+}

@@ -76,6 +76,15 @@ Checkbox #indicator
 	radius: 2;
 }
 
+LineEdit
+{
+	background-color: #1a1a1c;
+	color: #FFF;
+	radius: 3;
+	padding: 4 6;
+	outline: 1 solid #414145;
+}
+
 #toolbar 
 {
 	background-color: #1a1a1c;
