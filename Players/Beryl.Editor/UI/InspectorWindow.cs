@@ -202,7 +202,7 @@ internal sealed class InspectorWindow : DockableWindow
 			return null;
 
 		MethodInfo? buildMethod = inspectorType.GetMethod(nameof(Inspector<object>.BuildInspector));
-		return buildMethod?.Invoke(inspector, new[] { property, value }) as Widget;
+		return buildMethod?.Invoke(inspector, new[] { value }) as Widget;
 	}
 
 	private static Type? GetInspectorType(Type propertyType)
