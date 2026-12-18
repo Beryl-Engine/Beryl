@@ -9,5 +9,15 @@ namespace Beryl.Editor.Inspectors;
 internal sealed class FloatInspector : Inspector<float>
 {
 	/// <inheritdoc/>
-	public override Widget BuildInspector(ref float instance) => new Label(instance.ToString());
+	public override Widget BuildInspector(float value, Action<float> setter)
+	{
+		LineEdit lineEdit = new(value.ToString());
+		lineEdit.TextChanged += () =>
+		{
+			if (float.TryParse(lineEdit.Text, out float parsed))
+				setter(parsed);
+		};
+
+		return lineEdit;
+	}
 }

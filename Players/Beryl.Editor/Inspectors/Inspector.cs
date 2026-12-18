@@ -7,5 +7,5 @@ namespace Beryl.Editor.Inspectors;
 
 public abstract class Inspector<T>
 {
-	public abstract Widget BuildInspector(ref T value);
+	public abstract Widget BuildInspector(T value, Action<T> setter);
 }

@@ -107,9 +107,9 @@ internal sealed class InspectorWindow : DockableWindow
 		return inspector;
 	}
 
-	public static Widget BuildInspector(object obj) => BuildInspector(obj, new HashSet<object>(ReferenceEqualityComparer.Instance), false);
+	public static Widget BuildInspector(object obj) => BuildInspector(obj, new HashSet<object>(ReferenceEqualityComparer.Instance), false, null);
 
-	private static Widget BuildInspector(object obj, HashSet<object> visited, bool inline)
+	private static Widget BuildInspector(object obj, HashSet<object> visited, bool inline, Action? commit)
 	{
 		bool trackVisited = !obj.GetType().IsValueType;
 		if (trackVisited && !visited.Add(obj))
@@ -140,7 +140,16 @@ internal sealed class InspectorWindow : DockableWindow
 				if (value == null)
 					continue;
 
-				Widget? propertyValue = BuildPropertyInspector(property, value);
+				Action<object?> setValue = newValue =>
+				{
+					if (!property.CanWrite)
+						return;
+
+					property.SetValue(obj, newValue);
+					commit?.Invoke();
+				};
+
+				Widget? propertyValue = BuildPropertyInspector(property, value, setValue);
 				bool isNested = false;
 
 				if (propertyValue == null)
@@ -148,7 +157,14 @@ internal sealed class InspectorWindow : DockableWindow
 					if (!IsNestedObject(property.PropertyType))
 						continue;
 
-					propertyValue = BuildInspector(value, visited, value.GetType().IsValueType);
+					propertyValue = BuildInspector(value, visited, value.GetType().IsValueType, () =>
+					{
+						if (!property.CanWrite)
+							return;
+
+						property.SetValue(obj, value);
+						commit?.Invoke();
+					});
 					if (propertyValue.Children.Count == 0)
 						continue;
 
@@ -199,7 +215,7 @@ internal sealed class InspectorWindow : DockableWindow
 
 	private static bool IsNestedObject(Type type) => !type.IsPrimitive && !type.IsEnum && type != typeof(string) && type != typeof(decimal);
 
-	private static Widget? BuildPropertyInspector(PropertyInfo property, object value)
+	private static Widget? BuildPropertyInspector(PropertyInfo property, object value, Action<object?> setValue)
 	{
 		Type? inspectorType = GetInspectorType(property.PropertyType);
 		if (inspectorType == null)
@@ -210,8 +226,20 @@ internal sealed class InspectorWindow : DockableWindow
 			return null;
 
 		MethodInfo? buildMethod = inspectorType.GetMethod(nameof(Inspector<object>.BuildInspector));
-		return buildMethod?.Invoke(inspector, new[] { value }) as Widget;
+		if (buildMethod == null)
+			return null;
+
+		Delegate typedSetter = CreateTypedSetter(property.PropertyType, setValue);
+		return buildMethod.Invoke(inspector, new object?[] { value, typedSetter }) as Widget;
 	}
+
+	private static Delegate CreateTypedSetter(Type type, Action<object?> setValue)
+	{
+		MethodInfo method = typeof(InspectorWindow).GetMethod(nameof(CreateTypedSetterCore), BindingFlags.Static | BindingFlags.NonPublic)!.MakeGenericMethod(type);
+		return (Delegate)method.Invoke(null, new object?[] { setValue })!;
+	}
+
+	private static Action<T> CreateTypedSetterCore<T>(Action<object?> setValue) => value => setValue(value);
 
 	private static Type? GetInspectorType(Type propertyType)
 	{
