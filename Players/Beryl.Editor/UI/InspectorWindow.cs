@@ -132,39 +132,22 @@ internal sealed class InspectorWindow : DockableWindow
 				if (value == null)
 					continue;
 
-				Widget? propertyWidget = BuildPropertyInspector(property, value);
-				if (propertyWidget != null)
+				Widget? propertyValue = BuildPropertyInspector(property, value);
+				bool isNested = false;
+
+				if (propertyValue == null)
 				{
-					propertyWidgets.Add((propertyWidget, false));
-					continue;
+					if (!IsNestedObject(property.PropertyType))
+						continue;
+
+					propertyValue = BuildInspector(value, visited, value.GetType().IsValueType);
+					if (propertyValue.Children.Count == 0)
+						continue;
+
+					isNested = true;
 				}
 
-				if (!IsNestedObject(property.PropertyType))
-					continue;
-
-				Widget nestedInspector = BuildInspector(value, visited, value.GetType().IsValueType);
-				if (nestedInspector.Children.Count == 0)
-					continue;
-
-				nestedInspector.HorizontalSizePolicy = SizePolicy.Maximum;
-
-				Label propertyLabel = new(property.Name)
-				{
-					HorizontalSizePolicy = SizePolicy.Expanding
-				};
-
-				Widget propertyGroup = new()
-				{
-					Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 5f) { VerticalAlignment = ListLayout.AxisAlignment.Center },
-					HorizontalSizePolicy = SizePolicy.Expanding,
-					Children =
-					{
-						propertyLabel,
-						nestedInspector
-					}
-				};
-
-				propertyWidgets.Add((propertyGroup, true));
+				propertyWidgets.Add((BuildPropertyRow(property.Name, propertyValue), isNested));
 			}
 
 			Widget inspector = new()
@@ -183,6 +166,27 @@ internal sealed class InspectorWindow : DockableWindow
 			if (trackVisited)
 				visited.Remove(obj);
 		}
+	}
+
+	private static Widget BuildPropertyRow(string name, Widget valueWidget)
+	{
+		valueWidget.HorizontalSizePolicy = SizePolicy.Maximum;
+
+		Label nameLabel = new(name)
+		{
+			HorizontalSizePolicy = SizePolicy.Expanding
+		};
+
+		return new Widget
+		{
+			Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 5f) { VerticalAlignment = ListLayout.AxisAlignment.Center },
+			HorizontalSizePolicy = SizePolicy.Expanding,
+			Children =
+			{
+				nameLabel,
+				valueWidget
+			}
+		};
 	}
 
 	private static bool IsNestedObject(Type type) => !type.IsPrimitive && !type.IsEnum && type != typeof(string) && type != typeof(decimal);
