@@ -27,7 +27,8 @@ internal sealed class InspectorWindow : DockableWindow
 		{
 			IsVisible = false,
 			HorizontalSizePolicy = SizePolicy.Expanding,
-			VerticalSizePolicy = SizePolicy.Expanding
+			VerticalSizePolicy = SizePolicy.Expanding,
+			Layout = new ListLayout(ListLayout.ListDirection.Vertical, 0) { HorizontalAlignment = ListLayout.AxisAlignment.Stretch }
 		};
 
 		Content.Children.Add(inspectorRoot);
@@ -87,6 +88,7 @@ internal sealed class InspectorWindow : DockableWindow
 		Widget inspector = new()
 		{
 			Layout = new ListLayout(ListLayout.ListDirection.Vertical, 5f),
+			HorizontalSizePolicy = SizePolicy.Expanding,
 			Children =
 			{
 				title,
@@ -97,9 +99,9 @@ internal sealed class InspectorWindow : DockableWindow
 		return inspector;
 	}
 
-	public static Widget BuildInspector(object obj) => BuildInspector(obj, new HashSet<object>(ReferenceEqualityComparer.Instance));
+	public static Widget BuildInspector(object obj) => BuildInspector(obj, new HashSet<object>(ReferenceEqualityComparer.Instance), false);
 
-	private static Widget BuildInspector(object obj, HashSet<object> visited)
+	private static Widget BuildInspector(object obj, HashSet<object> visited, bool inline)
 	{
 		bool trackVisited = !obj.GetType().IsValueType;
 		if (trackVisited && !visited.Add(obj))
@@ -140,11 +142,17 @@ internal sealed class InspectorWindow : DockableWindow
 				if (!IsNestedObject(property.PropertyType))
 					continue;
 
-				Widget nestedInspector = BuildInspector(value, visited);
+				Widget nestedInspector = BuildInspector(value, visited, value.GetType().IsValueType);
 				if (nestedInspector.Children.Count == 0)
 					continue;
 
-				Label propertyLabel = new(property.Name);
+				nestedInspector.HorizontalSizePolicy = SizePolicy.Maximum;
+
+				Label propertyLabel = new(property.Name)
+				{
+					HorizontalSizePolicy = SizePolicy.Expanding
+				};
+
 				Widget propertyGroup = new()
 				{
 					Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 5f) { VerticalAlignment = ListLayout.AxisAlignment.Center },
@@ -161,7 +169,7 @@ internal sealed class InspectorWindow : DockableWindow
 
 			Widget inspector = new()
 			{
-				Layout = new ListLayout(propertyWidgets.Any(w => w.IsNested) ? ListLayout.ListDirection.Vertical : ListLayout.ListDirection.Horizontal, 5f) { VerticalAlignment = ListLayout.AxisAlignment.Center },
+				Layout = new ListLayout(inline && propertyWidgets.All(w => !w.IsNested) ? ListLayout.ListDirection.Horizontal : ListLayout.ListDirection.Vertical, 5f) { VerticalAlignment = ListLayout.AxisAlignment.Center },
 				HorizontalSizePolicy = SizePolicy.Expanding
 			};
 

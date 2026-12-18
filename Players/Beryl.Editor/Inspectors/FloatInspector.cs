@@ -18,7 +18,7 @@ internal sealed class FloatInspector : Inspector<float>
 		HorizontalSizePolicy = SizePolicy.Expanding,
 		Children =
 		{
-			new Label(info.Name),
+			new Label(info.Name) { HorizontalSizePolicy = SizePolicy.Expanding },
 			new Label(instance.ToString())
 		}
 	};
