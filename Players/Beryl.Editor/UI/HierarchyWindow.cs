@@ -61,11 +61,6 @@ internal sealed class HierarchyWindow : DockableWindow
 				Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 6) { HorizontalAlignment = ListLayout.AxisAlignment.Center },
 			};
 
-			// Hack whilst styling is broken
-			nameArea.Style.Padding = new(2);
-			nameArea.Style.Radius = new(0);
-			nameArea.Style.BackgroundColor = Color.Transparent;
-
 			nameArea.Children.Insert(0, new TextureDisplay(Icons.Stacks) { PreferredSize = new(16, 16) });
 
 			Buttons.Add(entity, nameArea);

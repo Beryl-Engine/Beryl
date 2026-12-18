@@ -15,7 +15,7 @@ internal sealed class StatusBar : Widget
 	public StatusBar()
 	{
 		Name = "statusbar";
-		PreferredSize = new(0, 20);
+		PreferredSize = new(0, 15);
 		VerticalSizePolicy = SizePolicy.Fixed;
 		HorizontalSizePolicy = SizePolicy.Expanding;
 		Layout = new ListLayout(ListLayout.ListDirection.Horizontal);

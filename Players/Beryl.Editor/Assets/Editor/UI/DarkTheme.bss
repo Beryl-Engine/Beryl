@@ -7,7 +7,7 @@ Button
 	text-align: center;
 }
 
-#hierarchyEntity
+#hierarchyButton
 {
 	radius: 0;
 	padding: 0;
