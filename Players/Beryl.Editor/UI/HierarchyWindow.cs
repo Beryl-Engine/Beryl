@@ -61,10 +61,10 @@ internal sealed class HierarchyWindow : DockableWindow
 			{
 				Name = "hierarchyButton",
 				HorizontalSizePolicy = SizePolicy.Expanding,
-				Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 6) { HorizontalAlignment = ListLayout.AxisAlignment.Center },
+				Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 4) { HorizontalAlignment = ListLayout.AxisAlignment.Center },
 			};
 
-			nameArea.Children.Insert(0, new TextureDisplay(Icons.Stacks) { PreferredSize = new(16, 16) });
+			nameArea.Children.Insert(0, new TextureDisplay(Icons.Cube) { PreferredSize = new(18, 18) });
 
 			Buttons.Add(entity, nameArea);
 

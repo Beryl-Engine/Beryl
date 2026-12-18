@@ -18,6 +18,7 @@ public static class Icons
 	public static Texture Flowchart { get; } = Get("flowchart.png");
 	public static Texture Stacks { get; } = Get("stacks.png");
 	public static Texture FolderData { get; } = Get("folderdata.png");
+	public static Texture Cube { get; } = Get("cube.png");
 
 	public static Texture WindowMinimize { get; } = Get("minimize.png");
 	public static Texture WindowMaximize { get; } = Get("maximize.png");
