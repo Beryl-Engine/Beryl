@@ -18,6 +18,15 @@ internal sealed class FloatInspector : Inspector<float>
 				setter(parsed);
 		};
 
+		string lastValid = value.ToString();
+		lineEdit.Submitted += () =>
+		{
+			if (float.TryParse(lineEdit.Text, out float parsed))
+				lastValid = lineEdit.Text;
+			else
+				lineEdit.Text = lastValid;
+		};
+
 		return lineEdit;
 	}
 }
