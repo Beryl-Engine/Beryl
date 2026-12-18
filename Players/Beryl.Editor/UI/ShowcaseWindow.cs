@@ -1,6 +1,7 @@
 // This file is part of the Beryl Game Engine.
 // Licensed under the MIT license. (https://github.com/Beryl-Engine/Beryl/blob/main/LICENSE)
 
+using Beryl.GUI.Layouts;
 using Beryl.GUI.Widgets;
 using Beryl.Rendering.Resources;
 
@@ -16,14 +17,35 @@ internal sealed class ShowcaseWindow : DockableWindow
 
 	public ShowcaseWindow()
 	{
-		Label checkboxTitle = new("Checkbox");
+		Label checkboxTitle = new("Checkboxes");
 		checkboxTitle.Style.FontWeight = GUI.Styles.FontWeight.Bold;
 
-		Checkbox check01 = new("Unchecked");
-		Checkbox check02 = new("Checked") { IsChecked = true };
+		Label lineEditTitle = new("Text Boxes");
+		lineEditTitle.Style.FontWeight = GUI.Styles.FontWeight.Bold;
 
-		Content.Children.Add(checkboxTitle);
-		Content.Children.Add(check01);
-		Content.Children.Add(check02);
+		Label buttonTitle = new("Buttons");
+		buttonTitle.Style.FontWeight = GUI.Styles.FontWeight.Bold;
+
+		Widget showcase = new()
+		{
+			HorizontalSizePolicy = SizePolicy.Expanding,
+			Layout = new ListLayout(ListLayout.ListDirection.Vertical, 5f),
+			Children =
+			{
+				checkboxTitle,
+				new Checkbox() { Text = "Unchecked" },
+				new Checkbox() { Text = "Checked", IsChecked = true },
+
+				lineEditTitle,
+				new LineEdit() { Placeholder = "Text Here", HorizontalSizePolicy = SizePolicy.Expanding, IsFocused = true },
+				new LineEdit() { Placeholder = "Text Here", HorizontalSizePolicy = SizePolicy.Expanding },
+				new LineEdit("Hello, World!") { HorizontalSizePolicy = SizePolicy.Expanding },
+
+				buttonTitle,
+				new Button("Awesome Button"),
+			}
+		};
+
+		Content.Children.Add(showcase);
 	}
 }

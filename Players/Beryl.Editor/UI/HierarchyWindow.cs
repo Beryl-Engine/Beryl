@@ -27,7 +27,23 @@ internal sealed class HierarchyWindow : DockableWindow
 		if (scene == null)
 			return;
 
-		Content.Layout = new AnchorLayout();
+		Content.Layout = new ListLayout(ListLayout.ListDirection.Vertical, 5);
+
+		Widget topBar = new()
+		{
+			Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 2f),
+			HorizontalSizePolicy = SizePolicy.Expanding,
+			Children =
+			{
+				new LineEdit()
+				{
+					HorizontalSizePolicy = SizePolicy.Expanding,
+					Placeholder = "Search"
+				}
+			}
+		};
+
+		Content.Children.Add(topBar);
 
 		Widget background = new()
 		{

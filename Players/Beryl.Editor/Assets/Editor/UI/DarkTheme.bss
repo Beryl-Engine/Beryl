@@ -1,6 +1,6 @@
 Button
 {
-	background-color: #2b2c2f;
+	background-color: #1a1a1c;
 	color: #FFF;
 	radius: 5;
 	padding: 6;
@@ -27,6 +27,7 @@ DockableWindow
 
 DockableWindow #tab
 {
+	background-color: #2b2c2f;
 	padding: 12 5;
 	radius: 2 2 0 0;
 }
@@ -52,6 +53,7 @@ HierarchyWindow #content
 
 HierarchyWindow #background
 {
+	outline: 1 solid #414145;
 	background-color: #1a1a1c;
 	padding: 0 8;
 	radius: 2;
