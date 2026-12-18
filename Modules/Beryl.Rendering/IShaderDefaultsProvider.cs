@@ -57,7 +57,7 @@ public class ShaderDefaultsProvider : IShaderDefaultsProvider
 		objectBuffer.Object.AddMatrix4x4(transform);
 
 		Span<Light> lights = stackalloc Light[8];
-		lights[0] = new Light() { Position = new(0, 1, 0), Color = new(1, 1, 1) };
+		lights[0] = new Light() { Position = new(0, 2, 0), Color = new(1, 1, 1) };
 		objectBuffer.Object.AddSpan(lights);
 
 		return objectBuffer.Object.Data;

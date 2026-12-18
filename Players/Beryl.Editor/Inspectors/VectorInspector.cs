@@ -13,26 +13,26 @@ internal sealed class Vector3Inspector : Inspector<Vector3>
 	private static readonly FloatInspector floatInspector = new();
 
 	/// <inheritdoc/>
-	public override Widget BuildInspector(Vector3 value, Action<Vector3> setValue)
+	public override Widget BuildInspector(Vector3 value, Action<Vector3> setter)
 	{
 		Vector3 vector = value;
 
 		Widget x = BuildComponent("X", floatInspector.BuildInspector(vector.X, v =>
 		{
 			vector.X = v;
-			setValue(vector);
+			setter(vector);
 		}));
 
 		Widget y = BuildComponent("Y", floatInspector.BuildInspector(vector.Y, v =>
 		{
 			vector.Y = v;
-			setValue(vector);
+			setter(vector);
 		}));
 
 		Widget z = BuildComponent("Z", floatInspector.BuildInspector(vector.Z, v =>
 		{
 			vector.Z = v;
-			setValue(vector);
+			setter(vector);
 		}));
 
 		return new Widget

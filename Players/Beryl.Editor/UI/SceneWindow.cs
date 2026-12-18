@@ -1,6 +1,7 @@
 // This file is part of the Beryl Game Engine.
 // Licensed under the MIT license. (https://github.com/Beryl-Engine/Beryl/blob/main/LICENSE)
 
+using Beryl.Editor.Rendering;
 using Beryl.GUI.Layouts;
 using Beryl.GUI.Widgets;
 using Beryl.Math;
@@ -20,6 +21,7 @@ internal sealed class SceneWindow : DockableWindow
 
 	private readonly FlyController flyController;
 	private readonly TextureDisplay sceneView;
+	private readonly EditorGrid grid = new();
 
 	private int width = 1;
 	private int height = 1;
@@ -53,6 +55,8 @@ internal sealed class SceneWindow : DockableWindow
 	public override void Update()
 	{
 		base.Update();
+
+		grid.Queue();
 
 		Vector2 size = sceneView.Bounds.Size;
 		int newWidth = (int)size.X;

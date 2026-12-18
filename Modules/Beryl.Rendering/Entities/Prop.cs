@@ -42,5 +42,5 @@ public class Prop : Entity
 	public MeshRenderer Renderer { get; } = null!;
 
 	[ImplicitComponent]
-	public RigidBody RigidBody { get; private set; } = null!;
+	public RigidBody RigidBody { get; } = null!;
 }

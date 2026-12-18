@@ -13,13 +13,13 @@ internal sealed class QuaternionInspector : Inspector<Quaternion>
 	private static readonly FloatInspector floatInspector = new();
 
 	/// <inheritdoc/>
-	public override Widget BuildInspector(Quaternion value, Action<Quaternion> setValue)
+	public override Widget BuildInspector(Quaternion value, Action<Quaternion> setter)
 	{
 		Vector3 euler = value.ToEulerAngles();
 		float radiansToDegrees = 180f / Mathematics.PI;
 		float degreesToRadians = Mathematics.PI / 180f;
 
-		void Update() => setValue(Quaternion.FromEulerAngles(euler * degreesToRadians));
+		void Update() => setter(Quaternion.FromEulerAngles(euler * degreesToRadians));
 
 		Widget x = BuildComponent("X", floatInspector.BuildInspector(euler.X * radiansToDegrees, v =>
 		{
