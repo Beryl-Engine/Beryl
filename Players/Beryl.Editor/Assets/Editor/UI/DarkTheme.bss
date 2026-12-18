@@ -7,13 +7,6 @@ Button
 	text-align: center;
 }
 
-#hierarchyButton
-{
-	radius: 0;
-	padding: 0;
-	background-color: #FFFFF;
-}
-
 Label
 {
 	background-color: #00000000;
@@ -45,6 +38,13 @@ DockableWindow #content
 	background-color: #2b2c2f;
 }
 
+#hierarchyButton
+{
+	radius: 0;
+	padding: 20 2;
+	background-color: #FFFFF;
+}
+
 HierarchyWindow #content
 {
 	padding: 4;
@@ -53,7 +53,7 @@ HierarchyWindow #content
 HierarchyWindow #background
 {
 	background-color: #1a1a1c;
-	padding: 10;
+	padding: 0 8;
 	radius: 2;
 }
 

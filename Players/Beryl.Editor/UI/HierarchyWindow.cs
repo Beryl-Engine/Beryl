@@ -35,7 +35,7 @@ internal sealed class HierarchyWindow : DockableWindow
 
 			HorizontalSizePolicy = SizePolicy.Expanding,
 			VerticalSizePolicy = SizePolicy.Expanding,
-			Layout = new ListLayout(ListLayout.ListDirection.Vertical, 5f)
+			Layout = new ListLayout(ListLayout.ListDirection.Vertical, 2f)
 		};
 
 		Content.Children.Add(background);
@@ -48,8 +48,11 @@ internal sealed class HierarchyWindow : DockableWindow
 			if (selection == null)
 				return;
 
+			Color selectionColor = Color.FromHex("#2297f3");
+			selectionColor.A = 0.75f;
+
 			if (Buttons.TryGetValue(selection, out Button? button))
-				button.Style.BackgroundColor = Color.FromHex("#2297f3");
+				button.Style.BackgroundColor = selectionColor;
 		};
 
 		foreach (var entity in scene.CurrentScene.Entities)
