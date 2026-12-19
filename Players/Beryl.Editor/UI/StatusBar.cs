@@ -21,6 +21,7 @@ internal sealed class StatusBar : Widget
 		Layout = new ListLayout(ListLayout.ListDirection.Horizontal);
 
 		Label = new Label("Ready");
+		Label.Style.FontWeight = GUI.Styles.FontWeight.Bold;
 		Children.Add(Label);
 
 		BerylConsole.Logged += (message, color) =>

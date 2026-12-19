@@ -12,7 +12,7 @@ internal static class FontEngine
 {
 	private const int AtlasWidth = 512;
 	private const int AtlasHeight = 512;
-	internal const int FontSize = 16;
+	internal const int FontSize = 15;
 
 	internal const int SdfPadding = 4;
 	internal const float SdfPixelDistanceScale = 128;
@@ -27,7 +27,7 @@ internal static class FontEngine
 	/// <summary> Loads a <see cref="Font"/> from it's byte data. </summary>
 	public static Font FromBytes(ReadOnlySpan<byte> data)
 	{
-		var font = new STBFont(data.ToArray()); // Anyway to not allocate array here?
+		var font = new STBFont(data.ToArray()); // Any way to not allocate array here?
 		float scale = font.ScaleForPixelHeight(FontSize);
 		font.GetFontVMetrics(out int ascent, out int descent, out int lineGap);
 

@@ -29,13 +29,13 @@ DockableWindow #tab
 {
 	background-color: #2b2c2f;
 	padding: 12 5;
-	radius: 2 2 0 0;
+	radius: 4 4 0 0;
 }
 
 DockableWindow #content
 {
 	padding: 12;
-	radius: 0 2 2 2;
+	radius: 0 4 4 4;
 	background-color: #2b2c2f;
 }
 
@@ -56,7 +56,7 @@ HierarchyWindow #background
 	outline: 1 solid #414145;
 	background-color: #1a1a1c;
 	padding: 0 8;
-	radius: 2;
+	radius: 4;
 }
 
 SceneWindow #content
@@ -82,7 +82,7 @@ LineEdit
 {
 	background-color: #1a1a1c;
 	color: #FFF;
-	radius: 3;
+	radius: 4;
 	padding: 4 6;
 	outline: 1 solid #414145;
 }

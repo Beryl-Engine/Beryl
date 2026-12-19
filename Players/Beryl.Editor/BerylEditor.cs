@@ -85,7 +85,7 @@ public static class BerylEditor
 						// Window Buttons
 						new Widget()
 						{
-							Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 2f) { HorizontalAlignment = ListLayout.AxisAlignment.End, VerticalAlignment = ListLayout.AxisAlignment.Center },
+							Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 6f) { HorizontalAlignment = ListLayout.AxisAlignment.End, VerticalAlignment = ListLayout.AxisAlignment.Center },
 							HorizontalSizePolicy = SizePolicy.Expanding,
 							Children =
 							{
