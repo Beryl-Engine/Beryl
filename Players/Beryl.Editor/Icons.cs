@@ -4,7 +4,7 @@
 using Beryl.Common;
 using Beryl.Rendering.Resources;
 
-namespace Beryl.Editor.UI;
+namespace Beryl.Editor;
 
 /// <summary>
 /// <see cref="Texture"/> icons built into the Editor.
