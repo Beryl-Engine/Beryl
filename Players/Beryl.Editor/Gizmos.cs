@@ -6,6 +6,7 @@ using System.Collections.Immutable;
 using Beryl.Common;
 using Beryl.Math;
 using Beryl.Rendering;
+using Beryl.Rendering.Components;
 using Beryl.Rendering.Resources;
 using Beryl.RHI.Resources;
 
@@ -67,9 +68,18 @@ public static class Gizmos
 
 	public static void DrawHandles(Vector3 position, float length)
 	{
-		DrawHandle(position, Vector3.Right, new(0.949f, 0.4275f, 0.3882f, 1f), length);
-		DrawHandle(position, Vector3.Forward, new(0.3882f, 0.4353f, 0.9490f, 1), length);
-		DrawHandle(position, Vector3.Up, new(0.3765f, 0.9412f, 0.4510f, 1), length);
+		if (Camera.Main == null)
+			return;
+
+		float distance = (position - Camera.Main.Entity.Transform.Position).Length;
+		if (distance <= 0f)
+			return;
+
+		float camLength = 0.5f * distance * Mathematics.Tan(Camera.Main.FOV * 0.5f);
+
+		DrawHandle(position, Vector3.Right, new(0.949f, 0.4275f, 0.3882f, 1f), length * camLength);
+		DrawHandle(position, Vector3.Forward, new(0.3882f, 0.4353f, 0.9490f, 1), length * camLength);
+		DrawHandle(position, Vector3.Up, new(0.3765f, 0.9412f, 0.4510f, 1), length * camLength);
 	}
 
 	public static void DrawHandle(Vector3 position, Vector3 direction, Color color, float length)

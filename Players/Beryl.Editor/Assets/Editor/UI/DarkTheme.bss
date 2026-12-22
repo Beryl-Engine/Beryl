@@ -70,6 +70,16 @@ SceneWindow #content
 	padding: 4 8 4 4;
 }
 
+AssetBrowserWindow #assetDisplay
+{
+	padding: 8;
+}
+
+AssetBrowserWindow #assetDisplay #icon
+{
+	background-color: BACKGROUND_COLOR;
+}
+
 Checkbox #toggle
 {
 	outline: 1 solid BORDER_COLOR;

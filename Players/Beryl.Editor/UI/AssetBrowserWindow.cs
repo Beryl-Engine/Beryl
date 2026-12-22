@@ -2,6 +2,7 @@
 // Licensed under the MIT license. (https://github.com/Beryl-Engine/Beryl/blob/main/LICENSE)
 
 using Beryl.Common;
+using Beryl.GUI.Layouts;
 using Beryl.GUI.Widgets;
 using Beryl.Rendering.Resources;
 
@@ -17,9 +18,32 @@ internal sealed class AssetBrowserWindow : DockableWindow
 
 	public AssetBrowserWindow()
 	{
-		foreach (var file in Application.ResourceProvider.GetFilesInDirectory("Assets/"))
+		Content.Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 5f);
+		foreach (var file in Application.ResourceProvider.GetFilesInDirectory("Assets"))
 			Content.Children.Add(BuildAssetDisplay(file));
 	}
 
-	public Widget BuildAssetDisplay(Common.Resources.FileInfo file) => new Label(file.Name);
+	public Widget BuildAssetDisplay(Common.Resources.FileInfo file)
+	{
+		Widget icon = new()
+		{
+			Name = "icon",
+			PreferredSize = new Math.Vector2(64, 64)
+		};
+
+		Label name = new(file.Name);
+
+		Widget assetDisplay = new()
+		{
+			Name = "assetDisplay",
+			Layout = new ListLayout(ListLayout.ListDirection.Vertical, 5f) { HorizontalAlignment = ListLayout.AxisAlignment.Center },
+			Children =
+			{
+				icon,
+				name
+			}
+		};
+
+		return assetDisplay;
+	}
 }
