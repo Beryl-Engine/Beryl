@@ -119,6 +119,20 @@ LineEdit
 	font-weight: bold;
 }
 
+Menu
+{
+	background-color: SURFACE_COLOR;
+	outline: 1 solid BORDER_COLOR;
+	padding: 4;
+}
+
+Menu Button
+{
+	background-color: SURFACE_COLOR;
+	padding: 4 8;
+	radius: 2;
+}
+
 #statusbar
 {
 	padding: 8;

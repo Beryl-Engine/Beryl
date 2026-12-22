@@ -2,6 +2,7 @@
 // Licensed under the MIT license. (https://github.com/Beryl-Engine/Beryl/blob/main/LICENSE)
 
 using Beryl.Common;
+using Beryl.Editor.Menus;
 using Beryl.Editor.UI;
 using Beryl.GUI;
 using Beryl.GUI.Layouts;
@@ -72,10 +73,10 @@ public static class BerylEditor
 							HorizontalSizePolicy = SizePolicy.Expanding,
 							Children =
 							{
-								new Button("File"),
-								new Button("Edit"),
-								new Button("View"),
-								new Button("Project")
+								new MenuButton("File"),
+								new MenuButton("Edit"),
+								new MenuButton("View"),
+								new MenuButton("Project")
 							}
 						},
 
@@ -155,11 +156,22 @@ public static class BerylEditor
 		rootLayout.Dock(bottomAnchor, DockLayout.DockArea.Bottom);
 		rootLayout.Dock(toolbar, DockLayout.DockArea.Top);
 
-		gui.RootWidget.Layout = rootLayout;
+		Widget mainContent = new()
+		{
+			HorizontalSizePolicy = SizePolicy.Ignored,
+			VerticalSizePolicy = SizePolicy.Ignored,
+			Layout = rootLayout,
+			Children =
+			{
+				workspace,
+				toolbar,
+				bottomAnchor
+			}
+		};
+
+		gui.RootWidget.Layout = new AnchorLayout(AnchorLayout.AnchorPoint.TopLeft);
 		gui.RootWidget.StyleSheet = Application.ResourceProvider.GetResource<StyleSheet>("Assets/Editor/UI/DarkTheme.bss");
-		gui.RootWidget.Children.Add(workspace);
-		gui.RootWidget.Children.Add(toolbar);
-		gui.RootWidget.Children.Add(bottomAnchor);
+		gui.RootWidget.Children.Add(mainContent);
 
 		Application.Window.InternalWindow.WindowBorder = Silk.NET.Windowing.WindowBorder.Hidden;
 	}

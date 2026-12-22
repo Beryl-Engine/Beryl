@@ -175,8 +175,8 @@ public class Widget
 			return;
 
 		Update();
-		foreach (var child in Children)
-			child.UpdateTree();
+		for (int i = 0; i < Children.Count; i++) // Prevent enumeration issues
+			Children[i].UpdateTree();
 	}
 
 	internal void DrawTree(PaintEngine engine)
