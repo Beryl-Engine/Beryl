@@ -8,7 +8,7 @@ using System.Text;
 
 namespace Beryl.GUI.Styles;
 
-public record struct StyleRule(string Selector, Style Declarations);
+public record struct StyleRule(StyleSelector Selector, Style Declarations);
 
 public class StyleSheet : Resource
 {

@@ -37,7 +37,16 @@ internal static class StyleSheetParser
 			var declarations = ParseDeclarations(text, open + 1, close);
 
 			foreach (string selector in selectorText.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
-				rules.Add(new StyleRule(selector, declarations));
+			{
+				try
+				{
+					rules.Add(new StyleRule(StyleSelector.Parse(selector), declarations));
+				}
+				catch (FormatException e)
+				{
+					throw Error(text, pos, e.Message);
+				}
+			}
 
 			pos = close + 1;
 		}

@@ -158,11 +158,7 @@ public class Widget
 					continue;
 				}
 
-				child.Arrange(new Rect(
-					content.Position.X + child.Position.X,
-					content.Position.Y + child.Position.Y,
-					child.MeasuredSize.Preferred.X,
-					child.MeasuredSize.Preferred.Y));
+				child.Arrange(new Rect(content.Position.X + child.Position.X, content.Position.Y + child.Position.Y, child.MeasuredSize.Preferred.X, child.MeasuredSize.Preferred.Y));
 			}
 		}
 	}
@@ -204,8 +200,8 @@ public class Widget
 		{
 			foreach (var rule in sheet.Rules)
 			{
-				if (MatchesSelector(rule.Selector, out int specificity))
-					matches.Add((rule.Declarations, specificity, order));
+				if (rule.Selector.Matches(this))
+					matches.Add((rule.Declarations, rule.Selector.Specificity, order));
 
 				order++;
 			}
@@ -228,104 +224,5 @@ public class Widget
 
 		if (StyleSheet != null)
 			sheets.RemoveAt(sheets.Count - 1);
-	}
-
-	private bool MatchesSelector(string selector, out int specificity)
-	{
-		specificity = 0;
-		if (string.IsNullOrWhiteSpace(selector))
-			return false;
-
-		string[] parts = selector.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-		if (parts.Length == 0)
-			return false;
-
-		if (!MatchesSimpleSelector(parts[^1], out int lastSpec))
-			return false;
-
-		specificity += lastSpec;
-
-		int partIndex = parts.Length - 2;
-		Widget? ancestor = Parent;
-		while (ancestor != null && partIndex >= 0)
-		{
-			if (ancestor.MatchesSimpleSelector(parts[partIndex], out int ancSpec))
-			{
-				specificity += ancSpec;
-				partIndex--;
-			}
-
-			ancestor = ancestor.Parent;
-		}
-
-		return partIndex < 0;
-	}
-
-	private bool MatchesSimpleSelector(string selector, out int specificity)
-	{
-		specificity = 0;
-		if (string.IsNullOrWhiteSpace(selector))
-			return false;
-
-		selector = selector.Trim();
-
-		string? typeSelector = null;
-		string? nameSelector = null;
-
-		int hash = selector.IndexOf('#');
-		if (hash >= 0)
-		{
-			typeSelector = hash > 0 ? selector[..hash].Trim() : null;
-			nameSelector = selector[(hash + 1)..].Trim();
-			if (nameSelector.Length == 0)
-				return false;
-		}
-		else
-		{
-			typeSelector = selector;
-		}
-
-		if (nameSelector != null)
-		{
-			if (Name == null || !string.Equals(Name, nameSelector, StringComparison.Ordinal))
-				return false;
-			specificity += 100;
-		}
-
-		if (!string.IsNullOrEmpty(typeSelector))
-		{
-			if (typeSelector == "*")
-			{
-				specificity += 1;
-				return true;
-			}
-
-			Type? selectorType = GetType().Assembly.GetType($"{GetType().Namespace}.{typeSelector}");
-			if (selectorType == null)
-				selectorType = Type.GetType(typeSelector);
-
-			if (selectorType == null)
-			{
-				Type? current = GetType();
-				while (current != null && current != typeof(object))
-				{
-					if (string.Equals(current.Name, typeSelector, StringComparison.OrdinalIgnoreCase))
-					{
-						specificity += 10;
-						return true;
-					}
-					current = current.BaseType;
-				}
-
-				return false;
-			}
-
-			if (!selectorType.IsAssignableFrom(GetType()))
-				return false;
-
-			specificity += 10;
-		}
-
-		return true;
 	}
 }
