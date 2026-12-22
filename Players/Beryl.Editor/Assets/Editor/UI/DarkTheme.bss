@@ -1,7 +1,13 @@
+#define BACKGROUND_COLOR #1a1a1c
+#define SURFACE_COLOR #2b2c2f
+#define BORDER_COLOR #414145
+#define TEXT_COLOR #FFF
+#define ACCENT_COLOR #2297f3
+
 Button
 {
-	background-color: #1a1a1c;
-	color: #FFF;
+	background-color: BACKGROUND_COLOR;
+	color: TEXT_COLOR;
 	radius: 5;
 	padding: 6;
 	text-align: center;
@@ -10,7 +16,7 @@ Button
 Label
 {
 	background-color: #00000000;
-	color: #FFF;
+	color: TEXT_COLOR;
 	text-align: left;
 }
 
@@ -21,13 +27,13 @@ TextureDisplay
 
 DockableWindow
 {
-	background-color: #1a1a1c;
+	background-color: BACKGROUND_COLOR;
 	padding: 4;
 }
 
 DockableWindow #tab
 {
-	background-color: #2b2c2f;
+	background-color: SURFACE_COLOR;
 	padding: 12 5;
 	radius: 4 4 0 0;
 }
@@ -36,7 +42,7 @@ DockableWindow #content
 {
 	padding: 12;
 	radius: 0 4 4 4;
-	background-color: #2b2c2f;
+	background-color: SURFACE_COLOR;
 }
 
 #hierarchyButton
@@ -53,8 +59,8 @@ HierarchyWindow #content
 
 HierarchyWindow #background
 {
-	outline: 1 solid #414145;
-	background-color: #1a1a1c;
+	outline: 1 solid BORDER_COLOR;
+	background-color: BACKGROUND_COLOR;
 	padding: 0 8;
 	radius: 4;
 }
@@ -66,30 +72,30 @@ SceneWindow #content
 
 Checkbox #toggle
 {
-	outline: 1 solid #414145;
-	background-color: #1a1a1c;
+	outline: 1 solid BORDER_COLOR;
+	background-color: BACKGROUND_COLOR;
 	radius: 3;
 	padding: 3;
 }
 
 Checkbox #indicator
 {
-	background-color: #2297f3;
+	background-color: ACCENT_COLOR;
 	radius: 2;
 }
 
 LineEdit
 {
-	background-color: #1a1a1c;
-	color: #FFF;
+	background-color: BACKGROUND_COLOR;
+	color: TEXT_COLOR;
 	radius: 4;
 	padding: 4 6;
-	outline: 1 solid #414145;
+	outline: 1 solid BORDER_COLOR;
 }
 
 #toolbar 
 {
-	background-color: #1a1a1c;
+	background-color: BACKGROUND_COLOR;
 	padding: 8 0;
 }
 
@@ -106,5 +112,5 @@ LineEdit
 #statusbar
 {
 	padding: 8;
-	background-color: #1a1a1c;
+	background-color: BACKGROUND_COLOR;
 }

@@ -1,17 +1,20 @@
 // This file is part of the Beryl Game Engine.
 // Licensed under the MIT license. (https://github.com/Beryl-Engine/Beryl/blob/main/LICENSE)
 
-using System.Globalization;
 using System.Text;
-using Beryl.Math;
+using System.Text.RegularExpressions;
 
 namespace Beryl.GUI.Styles;
 
-internal static class StyleSheetParser
+internal static partial class StyleSheetParser
 {
+	private const string DefineDirective = "#define";
+	private static readonly Regex VariableReference = new(@"(?<![A-Za-z0-9_#])[A-Za-z_][A-Za-z0-9_]*(?![A-Za-z0-9_])", RegexOptions.Compiled);
+
 	public static List<StyleRule> Parse(string source)
 	{
 		string text = StripComments(source);
+		Dictionary<string, string> variables = ParseDefines(ref text);
 		var rules = new List<StyleRule>();
 		int pos = 0;
 
@@ -34,7 +37,7 @@ internal static class StyleSheetParser
 			if (selectorText.Length == 0)
 				throw Error(text, open, "Missing selector.");
 
-			var declarations = ParseDeclarations(text, open + 1, close);
+			var declarations = ParseDeclarations(text, open + 1, close, variables);
 
 			foreach (string selector in selectorText.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
 			{
@@ -54,7 +57,53 @@ internal static class StyleSheetParser
 		return rules;
 	}
 
-	private static Style ParseDeclarations(string text, int start, int end)
+	private static Dictionary<string, string> ParseDefines(ref string text)
+	{
+		var variables = new Dictionary<string, string>(StringComparer.Ordinal);
+		string[] lines = text.Split('\n');
+		int lineStart = 0;
+
+		for (int lineIndex = 0; lineIndex < lines.Length; lineIndex++)
+		{
+			string line = lines[lineIndex];
+			string trimmed = line.Trim();
+			int leading = line.Length - line.TrimStart().Length;
+
+			if (!trimmed.StartsWith(DefineDirective, StringComparison.Ordinal) || (trimmed.Length > DefineDirective.Length && !char.IsWhiteSpace(trimmed[DefineDirective.Length])))
+			{
+				lineStart += line.Length + 1;
+				continue;
+			}
+
+			int cursor = DefineDirective.Length;
+			while (cursor < trimmed.Length && char.IsWhiteSpace(trimmed[cursor]))
+				cursor++;
+
+			int nameStart = cursor;
+			while (cursor < trimmed.Length && (char.IsLetterOrDigit(trimmed[cursor]) || trimmed[cursor] == '_'))
+				cursor++;
+
+			if (cursor == nameStart || (!char.IsLetter(trimmed[nameStart]) && trimmed[nameStart] != '_'))
+				throw Error(text, lineStart + leading + nameStart, "Expected variable name after '#define'.");
+
+			string name = trimmed[nameStart..cursor];
+
+			while (cursor < trimmed.Length && char.IsWhiteSpace(trimmed[cursor]))
+				cursor++;
+
+			if (cursor >= trimmed.Length)
+				throw Error(text, lineStart + leading + nameStart, $"Variable '{name}' is missing a value.");
+
+			variables[name] = trimmed[cursor..].Trim();
+			lines[lineIndex] = new string(' ', line.Length);
+			lineStart += line.Length + 1;
+		}
+
+		text = string.Join('\n', lines);
+		return variables;
+	}
+
+	private static Style ParseDeclarations(string text, int start, int end, Dictionary<string, string> variables)
 	{
 		var d = new Style();
 		int pos = start;
@@ -73,6 +122,16 @@ internal static class StyleSheetParser
 
 				string prop = decl[..colon].Trim().ToLowerInvariant();
 				string value = decl[(colon + 1)..].Trim();
+
+				try
+				{
+					value = ExpandVariables(value, variables);
+				}
+				catch (FormatException e)
+				{
+					throw Error(text, pos, e.Message);
+				}
+
 				Apply(d, prop, value, text, pos);
 			}
 
@@ -82,134 +141,31 @@ internal static class StyleSheetParser
 		return d;
 	}
 
-	private static void Apply(Style d, string prop, string value, string text, int pos)
+	private static string ExpandVariables(string value, Dictionary<string, string> variables)
 	{
+		if (variables.Count == 0)
+			return value;
+
+		return VariableReference.Replace(value, match => ExpandVariable(match.Value, variables, new HashSet<string>(StringComparer.Ordinal)));
+	}
+
+	private static string ExpandVariable(string name, Dictionary<string, string> variables, HashSet<string> stack)
+	{
+		if (!variables.TryGetValue(name, out string? replacement))
+			return name;
+
+		if (!stack.Add(name))
+			throw new FormatException($"Circular style variable reference involving '{name}'.");
+
 		try
 		{
-			switch (prop)
-			{
-				case "background-color":
-					d.BackgroundColor = ParseColor(value);
-					break;
-				case "outline-color":
-					d.OutlineColor = ParseColor(value);
-					break;
-				case "outline-width":
-					d.OutlineWidth = ParseFloat(value);
-					break;
-				case "outline":
-					ParseOutline(d, value);
-					break;
-				case "color":
-					d.Color = ParseColor(value);
-					break;
-				case "radius":
-					d.Radius = ParseCorners(value);
-					break;
-				case "padding":
-					d.Padding = ParseThickness(value);
-					break;
-				case "text-align":
-					d.TextAlign = ParseEnum<TextAlign>(value);
-					break;
-				case "font-weight":
-					d.FontWeight = ParseFontWeight(value);
-					break;
-				default:
-					throw new FormatException($"Unknown property '{prop}'.");
-			}
+			return VariableReference.Replace(replacement, match => ExpandVariable(match.Value, variables, stack));
 		}
-		catch (FormatException e)
+		finally
 		{
-			throw Error(text, pos, e.Message);
+			stack.Remove(name);
 		}
 	}
-
-	private static void ParseOutline(Style d, string value)
-	{
-		string[] parts = value.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-		if (parts.Length == 0)
-			throw new FormatException("Outline requires a width or color.");
-
-		foreach (string part in parts)
-		{
-			if (string.Equals(part, "solid", StringComparison.OrdinalIgnoreCase))
-				continue;
-
-			if (string.Equals(part, "none", StringComparison.OrdinalIgnoreCase))
-			{
-				d.OutlineWidth = 0;
-				continue;
-			}
-
-			if (part.StartsWith('#'))
-			{
-				d.OutlineColor = ParseColor(part);
-				continue;
-			}
-
-			d.OutlineWidth = ParseFloat(part);
-		}
-	}
-
-	private static float ParseFloat(string value)
-	{
-		if (value.EndsWith("px", StringComparison.OrdinalIgnoreCase))
-			value = value[..^2];
-
-		if (!float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float f))
-			throw new FormatException($"Invalid number '{value}'.");
-
-		return f;
-	}
-
-	private static Color ParseColor(string value) => Color.FromHex(value);
-
-	private static T ParseEnum<T>(string value) where T : Enum => (T)Enum.Parse(typeof(T), value, true);
-
-	private static FontWeight ParseFontWeight(string value)
-	{
-		string v = value.Trim().ToLowerInvariant();
-		return v switch
-		{
-			"normal" => FontWeight.Normal,
-			"bold" => FontWeight.Bold,
-			_ => int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out int numeric) ? numeric switch
-			{
-				<= 500 => FontWeight.Normal,
-				_ => FontWeight.Bold
-			} : throw new FormatException($"Invalid font weight '{value}'.")
-		};
-	}
-
-	private static Corners ParseCorners(string value)
-	{
-		float[] parts = ParseValues(value);
-
-		return parts.Length switch
-		{
-			1 => new Corners(parts[0]),
-			2 => new Corners(parts[0], parts[1]),
-			4 => new Corners(parts[0], parts[1], parts[2], parts[3]),
-			_ => throw new FormatException("Radius takes 1, 2 or 4 values.")
-		};
-	}
-
-	private static Thickness ParseThickness(string value)
-	{
-		float[] parts = ParseValues(value);
-
-		return parts.Length switch
-		{
-			1 => new Thickness(parts[0], parts[0], parts[0], parts[0]),
-			2 => new Thickness(parts[0], parts[1], parts[0], parts[1]),
-			4 => new Thickness(parts[0], parts[1], parts[2], parts[3]),
-			_ => throw new FormatException("Padding takes 1, 2 or 4 values.")
-		};
-	}
-
-	private static float[] ParseValues(string value) => value.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(ParseFloat).ToArray();
-
 	private static string StripComments(string s)
 	{
 		var sb = new StringBuilder(s.Length);

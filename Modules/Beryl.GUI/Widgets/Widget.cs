@@ -20,13 +20,13 @@ public class Widget
 	/// <summary> The name of this <see cref="Widget"/>. </summary>
 	public string? Name { get; set; }
 
-	/// <summary> Whether this <see cref="Widget"/> is visible and participates in layouting. </summary>
+	/// <summary> Whether this <see cref="Widget"/> is visible. </summary>
 	public bool IsVisible { get; set; } = true;
 
 	/// <summary> Local offset applied when arranging this <see cref="Widget"/>. </summary>
 	public Vector2 Position { get; set; }
 
-	/// <summary> The bounds produced by the <see cref="Layout"/>. </summary>
+	/// <summary> The final bounds produced by the <see cref="Layout"/>. </summary>
 	public Rect Bounds { get; private set; }
 
 	/// <summary> The <see cref="ICursorProvider"/> that drives GUI cursor events for this <see cref="Widget"/>. </summary>
