@@ -1,7 +1,7 @@
 #define BACKGROUND_COLOR #1a1a1c
 #define SURFACE_COLOR #2b2c2f
 #define BORDER_COLOR #414145
-#define TEXT_COLOR #FFF
+#define TEXT_COLOR #e8e8e8
 #define ACCENT_COLOR #2297f3
 
 Button

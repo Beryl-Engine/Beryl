@@ -1,6 +1,7 @@
 // This file is part of the Beryl Game Engine.
 // Licensed under the MIT license. (https://github.com/Beryl-Engine/Beryl/blob/main/LICENSE)
 
+using Beryl.Common;
 using Beryl.GUI.Widgets;
 using Beryl.Rendering.Resources;
 
@@ -16,9 +17,9 @@ internal sealed class AssetBrowserWindow : DockableWindow
 
 	public AssetBrowserWindow()
 	{
-		Label entityName = new("My Awesome Project Assets");
-		entityName.Style.FontWeight = GUI.Styles.FontWeight.Bold;
-
-		Content.Children.Add(entityName);
+		foreach (var file in Application.ResourceProvider.GetFilesInDirectory("Assets/"))
+			Content.Children.Add(BuildAssetDisplay(file));
 	}
+
+	public Widget BuildAssetDisplay(Common.Resources.FileInfo file) => new Label(file.Name);
 }
