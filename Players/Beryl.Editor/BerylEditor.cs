@@ -17,20 +17,26 @@ namespace Beryl.Editor;
 /// </summary>
 public static class BerylEditor
 {
-	/// <summary> The current <see cref="Entity"/> selection. </summary>
-	public static Entity? Selection
+	// TODO: .NET 11 unions
+	public abstract record Selection;
+	public sealed record EntitySelection(Entity Entity) : Selection;
+	public sealed record AssetSelection(Common.Resources.FileInfo File) : Selection;
+
+	/// <summary> The current editor selection. </summary>
+	public static Selection? CurrentSelection
 	{
 		get => field;
 		set
 		{
-			if (value != field)
-				SelectionChanged?.Invoke(value);
+			if (value == field)
+				return;
 
 			field = value;
+			SelectionChanged?.Invoke(value);
 		}
 	}
 
-	public static event Action<Entity?>? SelectionChanged;
+	public static event Action<Selection?>? SelectionChanged;
 
 	internal static void InitGUI()
 	{

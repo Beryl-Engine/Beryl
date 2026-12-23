@@ -22,33 +22,13 @@ internal sealed class AssetBrowserWindow : DockableWindow
 	public override Texture Icon { get; } = Icons.FolderData;
 
 	/// <summary> The currently selected asset as <see cref="Common.Resources.FileInfo"/>. </summary>
-	public Common.Resources.FileInfo? Selected
-	{
-		get => field;
-		set
-		{
-			if (value == field)
-				return;
-
-			if (field is { } previous)
-				SetSelectedVisual(previous, false);
-
-			field = value;
-
-			if (value is { } current)
-				SetSelectedVisual(current, true);
-
-			SelectionChanged?.Invoke(value);
-		}
-	}
-
-	/// <summary> Called when <see cref="Selected"/> changes. </summary>
-	public event Action<Common.Resources.FileInfo?>? SelectionChanged;
+	public Common.Resources.FileInfo? Selected => BerylEditor.CurrentSelection is BerylEditor.AssetSelection selection ? selection.File : null;
 
 	private readonly InputModule? input = ModuleManager.GetModule<InputModule>();
 	private readonly Dictionary<(string Path, string Name), Button> buttons = new();
 
 	private Menu? assetsMenu;
+	private Button? selectedButton;
 	private bool wasSecondaryDown;
 
 	public AssetBrowserWindow()
@@ -56,6 +36,9 @@ internal sealed class AssetBrowserWindow : DockableWindow
 		Content.Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 5f);
 		foreach (var file in Application.ResourceProvider.GetFilesInDirectory("Assets"))
 			Content.Children.Add(BuildAssetEntry(file));
+
+		BerylEditor.SelectionChanged += ApplySelection;
+		ApplySelection(BerylEditor.CurrentSelection);
 	}
 
 	/// <inheritdoc/>
@@ -99,30 +82,31 @@ internal sealed class AssetBrowserWindow : DockableWindow
 		AssetEntryButton assetEntry = new(file.Name, icon);
 
 		assetEntry.Style.BackgroundColor = Color.Transparent;
-		assetEntry.Pressed += () => Selected = file;
+		assetEntry.Pressed += () => BerylEditor.CurrentSelection = new BerylEditor.AssetSelection(file);
 
 		buttons[(file.Path, file.Name)] = assetEntry;
-
-		if (Selected == file)
-			SetSelectedVisual(file, true);
 
 		return assetEntry;
 	}
 
-	private void SetSelectedVisual(Common.Resources.FileInfo file, bool selected)
+	private void ApplySelection(BerylEditor.Selection? selection)
 	{
-		if (!buttons.TryGetValue((file.Path, file.Name), out Button? button))
+		if (selectedButton != null)
+			selectedButton.Style.BackgroundColor = Color.Transparent;
+
+		selectedButton = null;
+
+		if (selection is not BerylEditor.AssetSelection assetSelection)
 			return;
 
-		if (!selected)
-		{
-			button.Style.BackgroundColor = Color.Transparent;
+		if (!buttons.TryGetValue((assetSelection.File.Path, assetSelection.File.Name), out Button? button))
 			return;
-		}
 
 		Color selectionColor = Color.FromHex("#2297f3");
 		selectionColor.A = 0.75f;
+
 		button.Style.BackgroundColor = selectionColor;
+		selectedButton = button;
 	}
 }
 

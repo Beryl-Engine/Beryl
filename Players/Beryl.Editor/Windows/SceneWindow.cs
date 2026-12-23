@@ -58,8 +58,8 @@ internal sealed class SceneWindow : DockableWindow
 
 		grid.Queue();
 
-		if (BerylEditor.Selection is { } selection)
-			Gizmos.DrawHandles(selection.Transform.Position, 1.25f);
+		if (BerylEditor.CurrentSelection is BerylEditor.EntitySelection selection)
+			Gizmos.DrawHandles(selection.Entity.Transform.Position, 1.25f);
 
 		Vector2 size = sceneView.Bounds.Size;
 		int newWidth = (int)size.X;

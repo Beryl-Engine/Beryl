@@ -21,6 +21,8 @@ internal sealed class HierarchyWindow : DockableWindow
 
 	public Dictionary<Entity, Button> Buttons { get; } = new();
 
+	private Button? selectedButton;
+
 	public HierarchyWindow()
 	{
 		var scene = ModuleManager.GetModule<SceneModule>();
@@ -56,20 +58,7 @@ internal sealed class HierarchyWindow : DockableWindow
 
 		Content.Children.Add(background);
 
-		BerylEditor.SelectionChanged += (selection) =>
-		{
-			if (BerylEditor.Selection != null)
-				Buttons[BerylEditor.Selection].Style.BackgroundColor = Color.Transparent;
-
-			if (selection == null)
-				return;
-
-			Color selectionColor = Color.FromHex("#2297f3");
-			selectionColor.A = 0.75f;
-
-			if (Buttons.TryGetValue(selection, out Button? button))
-				button.Style.BackgroundColor = selectionColor;
-		};
+		BerylEditor.SelectionChanged += ApplySelection;
 
 		foreach (var entity in scene.CurrentScene.Entities)
 		{
@@ -80,10 +69,32 @@ internal sealed class HierarchyWindow : DockableWindow
 
 			Buttons.Add(entity, nameArea);
 
-			nameArea.Pressed += () => BerylEditor.Selection = entity;
+			nameArea.Pressed += () => BerylEditor.CurrentSelection = new BerylEditor.EntitySelection(entity);
 
 			background.Children.Add(nameArea);
 		}
+
+		ApplySelection(BerylEditor.CurrentSelection);
+	}
+
+	private void ApplySelection(BerylEditor.Selection? selection)
+	{
+		if (selectedButton != null)
+			selectedButton.Style.BackgroundColor = Color.Transparent;
+
+		selectedButton = null;
+
+		if (selection is not BerylEditor.EntitySelection entitySelection)
+			return;
+
+		if (!Buttons.TryGetValue(entitySelection.Entity, out Button? button))
+			return;
+
+		Color selectionColor = Color.FromHex("#2297f3");
+		selectionColor.A = 0.75f;
+
+		button.Style.BackgroundColor = selectionColor;
+		selectedButton = button;
 	}
 }
 

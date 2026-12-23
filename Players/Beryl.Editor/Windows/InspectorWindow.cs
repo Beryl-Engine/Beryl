@@ -35,17 +35,18 @@ internal sealed class InspectorWindow : DockableWindow
 
 		BerylEditor.SelectionChanged += (selection) =>
 		{
-			if (selection != null)
+			inspectorRoot.Children.Clear();
+
+			Widget? inspector = selection switch
 			{
-				inspectorRoot.IsVisible = true;
-				inspectorRoot.Children.Clear();
-				inspectorRoot.Children.Add(BuildInspector(selection));
-			}
-			else
-			{
-				inspectorRoot.IsVisible = false;
-				return;
-			}
+				BerylEditor.EntitySelection entitySelection => BuildInspector(entitySelection.Entity),
+				_ => null
+			};
+
+			inspectorRoot.IsVisible = inspector != null;
+
+			if (inspector != null)
+				inspectorRoot.Children.Add(inspector);
 		};
 	}
 
