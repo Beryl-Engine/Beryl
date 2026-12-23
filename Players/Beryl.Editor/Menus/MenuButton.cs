@@ -12,7 +12,7 @@ internal sealed class MenuButton : Button
 	public string MenuName { get; }
 
 	/// <summary> Whether the <see cref="Menu"/> is currently open. </summary>
-	public bool IsMenuOpen => menu?.IsOpen == true;
+	public bool IsOpen => menu?.IsOpen == true;
 
 	private Menu? menu;
 
@@ -28,7 +28,7 @@ internal sealed class MenuButton : Button
 	{
 		base.Update();
 
-		if (!IsMenuOpen || menu == null)
+		if (!IsOpen || menu == null)
 			return;
 
 		menu.MoveTo(new Vector2(Bounds.Position.X, Bounds.Position.Y + Bounds.Size.Y));
@@ -36,7 +36,7 @@ internal sealed class MenuButton : Button
 
 	private void ToggleMenu()
 	{
-		if (IsMenuOpen)
+		if (IsOpen)
 			CloseMenu();
 		else
 			OpenMenu();
