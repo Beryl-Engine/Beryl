@@ -4,7 +4,7 @@
 using System.Reflection;
 
 using Beryl.Assemblies;
-using Beryl.Editor.Inspectors;
+using Beryl.Editor.PropertyEditors;
 using Beryl.GUI.Layouts;
 using Beryl.GUI.Widgets;
 using Beryl.Rendering.Resources;
@@ -149,7 +149,7 @@ internal sealed class InspectorWindow : DockableWindow
 					commit?.Invoke();
 				};
 
-				Widget? propertyValue = BuildPropertyInspector(property, value, setValue);
+				Widget? propertyValue = BuildPropertyEditor(property, value, setValue);
 				bool isNested = false;
 
 				if (propertyValue == null)
@@ -215,22 +215,22 @@ internal sealed class InspectorWindow : DockableWindow
 
 	private static bool IsNestedObject(Type type) => !type.IsPrimitive && !type.IsEnum && type != typeof(string) && type != typeof(decimal);
 
-	private static Widget? BuildPropertyInspector(PropertyInfo property, object value, Action<object?> setValue)
+	private static Widget? BuildPropertyEditor(PropertyInfo property, object value, Action<object?> setValue)
 	{
-		Type? inspectorType = GetInspectorType(property.PropertyType);
-		if (inspectorType == null)
+		Type? propertyEditorType = GetPropertyEditorType(property.PropertyType);
+		if (propertyEditorType == null)
 			return null;
 
-		object? inspector = Activator.CreateInstance(inspectorType);
-		if (inspector == null)
+		object? propertyEditor = Activator.CreateInstance(propertyEditorType);
+		if (propertyEditor == null)
 			return null;
 
-		MethodInfo? buildMethod = inspectorType.GetMethod(nameof(Inspector<object>.BuildInspector));
+		MethodInfo? buildMethod = propertyEditorType.GetMethod(nameof(PropertyEditor<object>.BuildPropertyEditor));
 		if (buildMethod == null)
 			return null;
 
 		Delegate typedSetter = CreateTypedSetter(property.PropertyType, setValue);
-		return buildMethod.Invoke(inspector, new object?[] { value, typedSetter }) as Widget;
+		return buildMethod.Invoke(propertyEditor, new object?[] { value, typedSetter }) as Widget;
 	}
 
 	private static Delegate CreateTypedSetter(Type type, Action<object?> setValue)
@@ -241,7 +241,7 @@ internal sealed class InspectorWindow : DockableWindow
 
 	private static Action<T> CreateTypedSetterCore<T>(Action<object?> setValue) => value => setValue(value);
 
-	private static Type? GetInspectorType(Type propertyType)
+	private static Type? GetPropertyEditorType(Type propertyType)
 	{
 		for (Type? type = propertyType; type != null && type != typeof(object); type = type.BaseType)
 		{
@@ -249,12 +249,12 @@ internal sealed class InspectorWindow : DockableWindow
 			{
 				foreach (Type candidate in assembly.Types)
 				{
-					if (!candidate.IsClass || candidate.IsAbstract || candidate.IsGenericTypeDefinition || candidate.GetCustomAttribute<InspectorAttribute>() == null)
+					if (!candidate.IsClass || candidate.IsAbstract || candidate.IsGenericTypeDefinition || candidate.GetCustomAttribute<PropertyEditorAttribute>() == null)
 						continue;
 
 					for (Type? baseType = candidate.BaseType; baseType != null; baseType = baseType.BaseType)
 					{
-						if (baseType.IsGenericType && baseType.GetGenericTypeDefinition() == typeof(Inspector<>) && baseType.GetGenericArguments()[0] == type)
+						if (baseType.IsGenericType && baseType.GetGenericTypeDefinition() == typeof(PropertyEditor<>) && baseType.GetGenericArguments()[0] == type)
 							return candidate;
 					}
 				}

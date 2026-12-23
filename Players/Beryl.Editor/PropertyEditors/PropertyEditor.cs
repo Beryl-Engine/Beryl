@@ -3,9 +3,9 @@
 
 using Beryl.GUI.Widgets;
 
-namespace Beryl.Editor.Inspectors;
+namespace Beryl.Editor.PropertyEditors;
 
-public abstract class Inspector<T>
+public abstract class PropertyEditor<T>
 {
-	public abstract Widget BuildInspector(T value, Action<T> setter);
+	public abstract Widget BuildPropertyEditor(T value, Action<T> setter);
 }

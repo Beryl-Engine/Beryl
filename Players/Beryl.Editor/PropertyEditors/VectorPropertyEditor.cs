@@ -5,31 +5,31 @@ using Beryl.GUI.Layouts;
 using Beryl.GUI.Widgets;
 using Beryl.Math;
 
-namespace Beryl.Editor.Inspectors;
+namespace Beryl.Editor.PropertyEditors;
 
-[Inspector]
-internal sealed class Vector3Inspector : Inspector<Vector3>
+[PropertyEditor]
+internal sealed class Vector3PropertyEditor : PropertyEditor<Vector3>
 {
-	private static readonly FloatInspector floatInspector = new();
+	private static readonly FloatPropertyEditor floatEditor = new();
 
 	/// <inheritdoc/>
-	public override Widget BuildInspector(Vector3 value, Action<Vector3> setter)
+	public override Widget BuildPropertyEditor(Vector3 value, Action<Vector3> setter)
 	{
 		Vector3 vector = value;
 
-		Widget x = BuildComponent("X", floatInspector.BuildInspector(vector.X, v =>
+		Widget x = BuildComponent("X", floatEditor.BuildPropertyEditor(vector.X, v =>
 		{
 			vector.X = v;
 			setter(vector);
 		}));
 
-		Widget y = BuildComponent("Y", floatInspector.BuildInspector(vector.Y, v =>
+		Widget y = BuildComponent("Y", floatEditor.BuildPropertyEditor(vector.Y, v =>
 		{
 			vector.Y = v;
 			setter(vector);
 		}));
 
-		Widget z = BuildComponent("Z", floatInspector.BuildInspector(vector.Z, v =>
+		Widget z = BuildComponent("Z", floatEditor.BuildPropertyEditor(vector.Z, v =>
 		{
 			vector.Z = v;
 			setter(vector);
@@ -53,23 +53,23 @@ internal sealed class Vector3Inspector : Inspector<Vector3>
 	};
 }
 
-[Inspector]
-internal sealed class Vector2Inspector : Inspector<Vector2>
+[PropertyEditor]
+internal sealed class Vector2PropertyEditor : PropertyEditor<Vector2>
 {
-	private static readonly FloatInspector floatInspector = new();
+	private static readonly FloatPropertyEditor floatEditor = new();
 
 	/// <inheritdoc/>
-	public override Widget BuildInspector(Vector2 value, Action<Vector2> setValue)
+	public override Widget BuildPropertyEditor(Vector2 value, Action<Vector2> setValue)
 	{
 		Vector2 vector = value;
 
-		Widget x = BuildComponent("X", floatInspector.BuildInspector(vector.X, v =>
+		Widget x = BuildComponent("X", floatEditor.BuildPropertyEditor(vector.X, v =>
 		{
 			vector.X = v;
 			setValue(vector);
 		}));
 
-		Widget y = BuildComponent("Y", floatInspector.BuildInspector(vector.Y, v =>
+		Widget y = BuildComponent("Y", floatEditor.BuildPropertyEditor(vector.Y, v =>
 		{
 			vector.Y = v;
 			setValue(vector);

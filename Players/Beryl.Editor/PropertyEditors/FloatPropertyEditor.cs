@@ -3,13 +3,13 @@
 
 using Beryl.GUI.Widgets;
 
-namespace Beryl.Editor.Inspectors;
+namespace Beryl.Editor.PropertyEditors;
 
-[Inspector]
-internal sealed class FloatInspector : Inspector<float>
+[PropertyEditor]
+internal sealed class FloatPropertyEditor : PropertyEditor<float>
 {
 	/// <inheritdoc/>
-	public override Widget BuildInspector(float value, Action<float> setter)
+	public override Widget BuildPropertyEditor(float value, Action<float> setter)
 	{
 		LineEdit lineEdit = new(value.ToString());
 		lineEdit.TextChanged += () =>

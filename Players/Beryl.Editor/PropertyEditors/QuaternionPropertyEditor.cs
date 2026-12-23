@@ -5,15 +5,15 @@ using Beryl.GUI.Layouts;
 using Beryl.GUI.Widgets;
 using Beryl.Math;
 
-namespace Beryl.Editor.Inspectors;
+namespace Beryl.Editor.PropertyEditors;
 
-[Inspector]
-internal sealed class QuaternionInspector : Inspector<Quaternion>
+[PropertyEditor]
+internal sealed class QuaternionPropertyEditor : PropertyEditor<Quaternion>
 {
-	private static readonly FloatInspector floatInspector = new();
+	private static readonly FloatPropertyEditor floatEditor = new();
 
 	/// <inheritdoc/>
-	public override Widget BuildInspector(Quaternion value, Action<Quaternion> setter)
+	public override Widget BuildPropertyEditor(Quaternion value, Action<Quaternion> setter)
 	{
 		Vector3 euler = value.ToEulerAngles();
 		float radiansToDegrees = 180f / Mathematics.PI;
@@ -21,19 +21,19 @@ internal sealed class QuaternionInspector : Inspector<Quaternion>
 
 		void Update() => setter(Quaternion.FromEulerAngles(euler * degreesToRadians));
 
-		Widget x = BuildComponent("X", floatInspector.BuildInspector(euler.X * radiansToDegrees, v =>
+		Widget x = BuildComponent("X", floatEditor.BuildPropertyEditor(euler.X * radiansToDegrees, v =>
 		{
 			euler.X = v * degreesToRadians;
 			Update();
 		}));
 
-		Widget y = BuildComponent("Y", floatInspector.BuildInspector(euler.Y * radiansToDegrees, v =>
+		Widget y = BuildComponent("Y", floatEditor.BuildPropertyEditor(euler.Y * radiansToDegrees, v =>
 		{
 			euler.Y = v * degreesToRadians;
 			Update();
 		}));
 
-		Widget z = BuildComponent("Z", floatInspector.BuildInspector(euler.Z * radiansToDegrees, v =>
+		Widget z = BuildComponent("Z", floatEditor.BuildPropertyEditor(euler.Z * radiansToDegrees, v =>
 		{
 			euler.Z = v * degreesToRadians;
 			Update();
