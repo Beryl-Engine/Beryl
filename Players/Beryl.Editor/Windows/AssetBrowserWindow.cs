@@ -4,6 +4,7 @@
 using Beryl.Common;
 using Beryl.Editor.Menus;
 using Beryl.GUI.Layouts;
+using Beryl.GUI.Styles;
 using Beryl.GUI.Widgets;
 using Beryl.Input;
 using Beryl.Input.Devices;
@@ -20,7 +21,32 @@ internal sealed class AssetBrowserWindow : DockableWindow
 	/// <inheritdoc/>
 	public override Texture Icon { get; } = Icons.FolderData;
 
+	/// <summary> The currently selected asset as <see cref="Common.Resources.FileInfo"/>. </summary>
+	public Common.Resources.FileInfo? Selected
+	{
+		get => field;
+		set
+		{
+			if (value == field)
+				return;
+
+			if (field is { } previous)
+				SetSelectedVisual(previous, false);
+
+			field = value;
+
+			if (value is { } current)
+				SetSelectedVisual(current, true);
+
+			SelectionChanged?.Invoke(value);
+		}
+	}
+
+	/// <summary> Called when <see cref="Selected"/> changes. </summary>
+	public event Action<Common.Resources.FileInfo?>? SelectionChanged;
+
 	private readonly InputModule? input = ModuleManager.GetModule<InputModule>();
+	private readonly Dictionary<(string Path, string Name), Button> buttons = new();
 
 	private Menu? assetsMenu;
 	private bool wasSecondaryDown;
@@ -29,7 +55,7 @@ internal sealed class AssetBrowserWindow : DockableWindow
 	{
 		Content.Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 5f);
 		foreach (var file in Application.ResourceProvider.GetFilesInDirectory("Assets"))
-			Content.Children.Add(BuildAssetDisplay(file));
+			Content.Children.Add(BuildAssetEntry(file));
 	}
 
 	/// <inheritdoc/>
@@ -62,7 +88,7 @@ internal sealed class AssetBrowserWindow : DockableWindow
 		return menu;
 	}
 
-	public Widget BuildAssetDisplay(Common.Resources.FileInfo file)
+	public Widget BuildAssetEntry(Common.Resources.FileInfo file)
 	{
 		Widget icon = new()
 		{
@@ -70,19 +96,47 @@ internal sealed class AssetBrowserWindow : DockableWindow
 			PreferredSize = new Math.Vector2(64, 64)
 		};
 
-		Label name = new(file.Name);
+		AssetEntryButton assetEntry = new(file.Name, icon);
 
-		Widget assetDisplay = new()
+		assetEntry.Style.BackgroundColor = Color.Transparent;
+		assetEntry.Pressed += () => Selected = file;
+
+		buttons[(file.Path, file.Name)] = assetEntry;
+
+		if (Selected == file)
+			SetSelectedVisual(file, true);
+
+		return assetEntry;
+	}
+
+	private void SetSelectedVisual(Common.Resources.FileInfo file, bool selected)
+	{
+		if (!buttons.TryGetValue((file.Path, file.Name), out Button? button))
+			return;
+
+		if (!selected)
 		{
-			Name = "assetDisplay",
-			Layout = new ListLayout(ListLayout.ListDirection.Vertical, 5f) { HorizontalAlignment = ListLayout.AxisAlignment.Center },
-			Children =
-			{
-				icon,
-				name
-			}
-		};
+			button.Style.BackgroundColor = Color.Transparent;
+			return;
+		}
 
-		return assetDisplay;
+		Color selectionColor = Color.FromHex("#2297f3");
+		selectionColor.A = 0.75f;
+		button.Style.BackgroundColor = selectionColor;
+	}
+}
+
+
+internal sealed class AssetEntryButton : Button
+{
+	public AssetEntryButton(string text, Widget icon) : base(text)
+	{
+		Layout = new ListLayout(ListLayout.ListDirection.Vertical, 5f) { HorizontalAlignment = ListLayout.AxisAlignment.Center };
+
+		TextLabel.HorizontalSizePolicy = SizePolicy.Preferred;
+		TextLabel.VerticalSizePolicy = SizePolicy.Preferred;
+		TextLabel.Style.TextAlign = TextAlign.Center;
+
+		Children.Insert(0, icon);
 	}
 }

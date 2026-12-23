@@ -73,14 +73,10 @@ internal sealed class HierarchyWindow : DockableWindow
 
 		foreach (var entity in scene.CurrentScene.Entities)
 		{
-			Button nameArea = new(entity.Name)
+			HierarchyEntryButton nameArea = new(entity.Name, new TextureDisplay(Icons.Cube) { PreferredSize = new(18, 18) })
 			{
-				Name = "hierarchyButton",
-				HorizontalSizePolicy = SizePolicy.Expanding,
-				Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 4) { HorizontalAlignment = ListLayout.AxisAlignment.Center },
+				HorizontalSizePolicy = SizePolicy.Expanding
 			};
-
-			nameArea.Children.Insert(0, new TextureDisplay(Icons.Cube) { PreferredSize = new(18, 18) });
 
 			Buttons.Add(entity, nameArea);
 
@@ -88,5 +84,15 @@ internal sealed class HierarchyWindow : DockableWindow
 
 			background.Children.Add(nameArea);
 		}
+	}
+}
+
+
+internal sealed class HierarchyEntryButton : Button
+{
+	public HierarchyEntryButton(string text, Widget icon) : base(text)
+	{
+		Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 4) { HorizontalAlignment = ListLayout.AxisAlignment.Center };
+		Children.Insert(0, icon);
 	}
 }

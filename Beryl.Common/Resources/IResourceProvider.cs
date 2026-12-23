@@ -6,7 +6,7 @@ namespace Beryl.Common.Resources;
 /// <summary>
 /// Information about a file provided by an <see cref="IResourceProvider"/>.
 /// </summary>
-public readonly struct FileInfo
+public readonly record struct FileInfo
 {
 	private readonly Func<CancellationToken, Task<Stream>> openRead;
 

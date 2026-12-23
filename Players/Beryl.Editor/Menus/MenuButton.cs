@@ -27,7 +27,6 @@ internal sealed class MenuButton : Button
 	public override void Update()
 	{
 		base.Update();
-
 		if (!IsOpen || menu == null)
 			return;
 

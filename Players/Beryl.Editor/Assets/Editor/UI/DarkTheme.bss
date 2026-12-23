@@ -45,7 +45,7 @@ DockableWindow #content
 	background-color: SURFACE_COLOR;
 }
 
-#hierarchyButton
+HierarchyEntryButton
 {
 	radius: 0;
 	padding: 20 2;
@@ -70,12 +70,12 @@ SceneWindow #content
 	padding: 4 8 4 4;
 }
 
-AssetBrowserWindow #assetDisplay
+AssetBrowserWindow AssetEntryButton
 {
 	padding: 8;
 }
 
-AssetBrowserWindow #assetDisplay #icon
+AssetBrowserWindow AssetEntryButton #icon
 {
 	background-color: BACKGROUND_COLOR;
 }
