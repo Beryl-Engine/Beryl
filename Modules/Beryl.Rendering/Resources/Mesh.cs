@@ -128,7 +128,7 @@ public class Mesh : Resource, IClientRenderable
 }
 
 
-[ResourceLoader]
+[ResourceLoader(".obj", ".fbx", ".gltf", ".glb", Icon = "file_large.png")]
 internal sealed class MeshLoader : ResourceLoader<Mesh>
 {
 	/// <inheritdoc/>

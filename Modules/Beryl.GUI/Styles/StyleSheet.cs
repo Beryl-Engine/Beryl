@@ -19,7 +19,7 @@ public class StyleSheet : Resource
 	public List<StyleRule> Rules { get; set; } = new();
 }
 
-[ResourceLoader]
+[ResourceLoader(".bss", Icon = "file_large.png")]
 internal sealed class StyleSheetLoader : ResourceLoader<StyleSheet>
 {
 	/// <inheritdoc/>

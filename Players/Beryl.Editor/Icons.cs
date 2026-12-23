@@ -20,6 +20,10 @@ public static class Icons
 	public static Texture FolderData { get; } = Get("folderdata.png");
 	public static Texture Cube { get; } = Get("cube.png");
 
+	#region Large
+	public static Texture FileLarge { get; } = Get("file_large.png");
+	#endregion
+
 	public static Texture WindowMinimize { get; } = Get("minimize.png");
 	public static Texture WindowMaximize { get; } = Get("maximize.png");
 	public static Texture WindowClose { get; } = Get("close.png");

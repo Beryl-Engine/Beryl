@@ -1,7 +1,11 @@
 // This file is part of the Beryl Game Engine.
 // Licensed under the MIT license. (https://github.com/Beryl-Engine/Beryl/blob/main/LICENSE)
 
+using System.Reflection;
+
+using Beryl.Assemblies;
 using Beryl.Common;
+using Beryl.Common.Resources.DefaultProvider;
 using Beryl.Editor.Menus;
 using Beryl.GUI.Layouts;
 using Beryl.GUI.Styles;
@@ -20,6 +24,9 @@ internal sealed class AssetBrowserWindow : DockableWindow
 
 	/// <inheritdoc/>
 	public override Texture Icon { get; } = Icons.FolderData;
+
+	// Should we auto cache resources?
+	private static readonly Dictionary<string, Texture> iconCache = new(StringComparer.OrdinalIgnoreCase);
 
 	private readonly InputModule? input = ModuleManager.GetModule<InputModule>();
 	private readonly Dictionary<(string Path, string Name), Button> buttons = new();
@@ -70,7 +77,7 @@ internal sealed class AssetBrowserWindow : DockableWindow
 
 	public Widget BuildAssetEntry(Common.Resources.FileInfo file)
 	{
-		Widget icon = new()
+		Widget icon = new TextureDisplay(GetAssetIcon(file.Name))
 		{
 			Name = "icon",
 			PreferredSize = new Math.Vector2(64, 64)
@@ -104,6 +111,36 @@ internal sealed class AssetBrowserWindow : DockableWindow
 
 		button.Style.BackgroundColor = selectionColor;
 		selectedButton = button;
+	}
+
+	private static Texture GetAssetIcon(string fileName)
+	{
+		string extension = Path.GetExtension(fileName);
+
+		foreach (var assembly in Reflection.GameAssemblies)
+		{
+			foreach (Type type in assembly.Types)
+			{
+				if (!type.IsClass || type.IsAbstract || type.GetCustomAttribute<ResourceLoaderAttribute>(inherit: false) is not { } attribute)
+					continue;
+
+				if (!attribute.Extensions.Any(e => string.Equals(e, extension, StringComparison.OrdinalIgnoreCase)))
+					continue;
+
+				if (string.IsNullOrEmpty(attribute.Icon))
+					return Icons.FileLarge;
+
+				if (!iconCache.TryGetValue(attribute.Icon, out Texture? icon))
+				{
+					icon = Icons.Get(attribute.Icon);
+					iconCache[attribute.Icon] = icon;
+				}
+
+				return icon;
+			}
+		}
+
+		return Icons.FileLarge;
 	}
 }
 

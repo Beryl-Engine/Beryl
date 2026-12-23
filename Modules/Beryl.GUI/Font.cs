@@ -148,7 +148,7 @@ public class Font : Resource
 	}
 }
 
-[ResourceLoader]
+[ResourceLoader(".ttf", ".otf", Icon = "file_large.png")]
 internal sealed class FontLoader : ResourceLoader<Font>
 {
 	/// <inheritdoc/>

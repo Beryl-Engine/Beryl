@@ -409,7 +409,7 @@ public class Shader : Resource
 	};
 }
 
-[ResourceLoader]
+[ResourceLoader(".slang", Icon = "file_large.png")]
 internal sealed class ShaderLoader : ResourceLoader<Shader>
 {
 	/// <inheritdoc/>

@@ -97,7 +97,7 @@ public class Texture : Resource
 }
 
 
-[ResourceLoader]
+[ResourceLoader(".png", ".jpg", ".jpeg", ".bmp", ".tga", Icon = "file_large.png")]
 internal sealed class TextureLoader : ResourceLoader<Texture>
 {
 	/// <inheritdoc/>

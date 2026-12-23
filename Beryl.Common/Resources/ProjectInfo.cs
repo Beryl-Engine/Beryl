@@ -30,7 +30,7 @@ public readonly struct WindowInfo
 }
 
 
-[ResourceLoader]
+[ResourceLoader(".beryl", Icon = "file_large.png")]
 internal sealed class ProjectInfoLoader : ResourceLoader<ProjectInfo>
 {
 	/// <inheritdoc/>
