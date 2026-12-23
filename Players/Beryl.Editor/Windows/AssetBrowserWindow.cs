@@ -21,9 +21,6 @@ internal sealed class AssetBrowserWindow : DockableWindow
 	/// <inheritdoc/>
 	public override Texture Icon { get; } = Icons.FolderData;
 
-	/// <summary> The currently selected asset as <see cref="Common.Resources.FileInfo"/>. </summary>
-	public Common.Resources.FileInfo? Selected => BerylEditor.CurrentSelection is BerylEditor.AssetSelection selection ? selection.File : null;
-
 	private readonly InputModule? input = ModuleManager.GetModule<InputModule>();
 	private readonly Dictionary<(string Path, string Name), Button> buttons = new();
 
