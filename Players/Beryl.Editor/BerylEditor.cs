@@ -12,6 +12,13 @@ using Beryl.Scenes.Entities;
 
 namespace Beryl.Editor;
 
+public enum PlayState
+{
+	Stopped,
+	Paused,
+	Playing,
+}
+
 /// <summary>
 /// Information about the Beryl Editor instance.
 /// </summary>
@@ -36,7 +43,19 @@ public static class BerylEditor
 		}
 	}
 
+	/// <summary> The editor playing state of the current scene. </summary>
+	public static PlayState PlayState
+	{
+		get => field;
+		set
+		{
+			PlayStateChanged?.Invoke(value);
+			field = value;
+		}
+	}
+
 	public static event Action<Selection?>? SelectionChanged;
+	public static event Action<PlayState>? PlayStateChanged;
 
 	internal static void InitGUI()
 	{

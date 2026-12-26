@@ -25,6 +25,7 @@ internal sealed class SceneWindow : DockableWindow
 
 	private int width = 1;
 	private int height = 1;
+	private bool isPlaying;
 
 	public SceneWindow()
 	{
@@ -32,6 +33,9 @@ internal sealed class SceneWindow : DockableWindow
 		{
 			Name = "Scene Window Camera"
 		};
+
+		BerylEditor.PlayStateChanged += OnPlayStateChanged;
+		OnPlayStateChanged(BerylEditor.PlayState);
 
 		Texture view = new(width, height, TextureFormat.RGBA8);
 		flyController.Camera.Target = view;
@@ -60,20 +64,14 @@ internal sealed class SceneWindow : DockableWindow
 			}
 		};
 
-		Button playButton = new("Play")
-		{
-			Name = "playButton"
-		};
+		Button playButton = new("Play");
+		playButton.Pressed += () => BerylEditor.PlayState = PlayState.Playing;
 
-		Button pauseButton = new("Pause")
-		{
-			Name = "pauseButton"
-		};
+		Button pauseButton = new("Pause");
+		pauseButton.Pressed += () => BerylEditor.PlayState = PlayState.Paused;
 
-		Button stopButton = new("Stop")
-		{
-			Name = "stopButton"
-		};
+		Button stopButton = new("Stop");
+		stopButton.Pressed += () => BerylEditor.PlayState = PlayState.Stopped;
 
 		toolbar.Children.Add(playButton);
 		toolbar.Children.Add(pauseButton);
@@ -88,10 +86,13 @@ internal sealed class SceneWindow : DockableWindow
 	{
 		base.Update();
 
-		grid.Queue();
+		if (!isPlaying)
+		{
+			grid.Queue();
 
-		if (BerylEditor.CurrentSelection is BerylEditor.EntitySelection selection)
-			Gizmos.DrawHandles(selection.Entity.Transform.Position, 1.25f);
+			if (BerylEditor.CurrentSelection is BerylEditor.EntitySelection selection)
+				Gizmos.DrawHandles(selection.Entity.Transform.Position, 1.25f);
+		}
 
 		Vector2 size = sceneView.Bounds.Size;
 		int newWidth = (int)size.X;
@@ -106,5 +107,11 @@ internal sealed class SceneWindow : DockableWindow
 		Texture view = new(newWidth, newHeight, TextureFormat.RGBA8);
 		flyController.Camera.Target = view;
 		sceneView.Texture = view;
+	}
+
+	private void OnPlayStateChanged(PlayState playState)
+	{
+		isPlaying = playState == PlayState.Playing;
+		flyController.Enabled = !isPlaying;
 	}
 }
