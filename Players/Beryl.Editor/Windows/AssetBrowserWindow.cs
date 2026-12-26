@@ -84,8 +84,6 @@ internal sealed class AssetBrowserWindow : DockableWindow
 		};
 
 		AssetEntryButton assetEntry = new(file.Name, icon);
-
-		assetEntry.Style.BackgroundColor = Color.Transparent;
 		assetEntry.Pressed += () => BerylEditor.CurrentSelection = new BerylEditor.AssetSelection(file);
 
 		buttons[(file.Path, file.Name)] = assetEntry;

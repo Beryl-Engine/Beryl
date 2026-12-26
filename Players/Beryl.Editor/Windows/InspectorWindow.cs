@@ -4,7 +4,11 @@
 using System.Reflection;
 
 using Beryl.Assemblies;
+using Beryl.Common;
+using Beryl.Common.Resources;
+using Beryl.Common.Resources.DefaultProvider;
 using Beryl.Editor.PropertyEditors;
+using Beryl.Editor.ResourceEditors;
 using Beryl.GUI.Layouts;
 using Beryl.GUI.Widgets;
 using Beryl.Rendering.Resources;
@@ -40,6 +44,7 @@ internal sealed class InspectorWindow : DockableWindow
 			Widget? inspector = selection switch
 			{
 				BerylEditor.EntitySelection entitySelection => BuildInspector(entitySelection.Entity),
+				BerylEditor.AssetSelection assetSelection => BuildResourceEditor(assetSelection.File),
 				_ => null
 			};
 
@@ -256,6 +261,80 @@ internal sealed class InspectorWindow : DockableWindow
 					for (Type? baseType = candidate.BaseType; baseType != null; baseType = baseType.BaseType)
 					{
 						if (baseType.IsGenericType && baseType.GetGenericTypeDefinition() == typeof(PropertyEditor<>) && baseType.GetGenericArguments()[0] == type)
+							return candidate;
+					}
+				}
+			}
+		}
+
+		return null;
+	}
+
+	private static Widget? BuildResourceEditor(Beryl.Common.Resources.FileInfo file)
+	{
+		Type? resourceType = GetResourceType(file);
+		if (resourceType == null)
+			return null;
+
+		MethodInfo? getResource = typeof(IResourceProvider).GetMethod(nameof(IResourceProvider.GetResource));
+		if (getResource == null)
+			return null;
+
+		object? resource = getResource.MakeGenericMethod(resourceType).Invoke(Application.ResourceProvider, [file.Path + file.Name]);
+		if (resource == null)
+			return null;
+
+		Type? editorType = GetResourceEditorType(resourceType);
+		if (editorType == null)
+			return null;
+
+		object? editor = Activator.CreateInstance(editorType);
+		if (editor == null)
+			return null;
+
+		MethodInfo? buildMethod = editorType.GetMethod(nameof(ResourceEditor<Resource>.BuildResourceEditor));
+		return buildMethod?.Invoke(editor, [resource]) as Widget;
+	}
+
+	private static Type? GetResourceType(Beryl.Common.Resources.FileInfo file)
+	{
+		string extension = Path.GetExtension(file.Name);
+
+		foreach (var assembly in Reflection.GameAssemblies)
+		{
+			foreach (Type loaderType in assembly.Types)
+			{
+				if (!loaderType.IsClass || loaderType.IsAbstract || loaderType.GetCustomAttribute<ResourceLoaderAttribute>(inherit: false) is not { } attribute)
+					continue;
+
+				if (!attribute.Extensions.Any(e => string.Equals(e, extension, StringComparison.OrdinalIgnoreCase)))
+					continue;
+
+				for (Type? baseType = loaderType; baseType != null; baseType = baseType.BaseType)
+				{
+					if (baseType.IsGenericType && baseType.GetGenericTypeDefinition() == typeof(ResourceLoader<>))
+						return baseType.GetGenericArguments()[0];
+				}
+			}
+		}
+
+		return null;
+	}
+
+	private static Type? GetResourceEditorType(Type resourceType)
+	{
+		for (Type? type = resourceType; type != null && type != typeof(object); type = type.BaseType)
+		{
+			foreach (var assembly in Reflection.GameAssemblies)
+			{
+				foreach (Type candidate in assembly.Types)
+				{
+					if (!candidate.IsClass || candidate.IsAbstract || candidate.IsGenericTypeDefinition || candidate.GetCustomAttribute<ResourceEditorAttribute>() == null)
+						continue;
+
+					for (Type? baseType = candidate.BaseType; baseType != null; baseType = baseType.BaseType)
+					{
+						if (baseType.IsGenericType && baseType.GetGenericTypeDefinition() == typeof(ResourceEditor<>) && baseType.GetGenericArguments()[0] == type)
 							return candidate;
 					}
 				}

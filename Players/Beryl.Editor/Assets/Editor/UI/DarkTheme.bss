@@ -73,6 +73,8 @@ SceneWindow #content
 AssetBrowserWindow AssetEntryButton
 {
 	padding: 8;
+	background-color: #00000;
+	radius: 2;
 }
 
 Checkbox #toggle
