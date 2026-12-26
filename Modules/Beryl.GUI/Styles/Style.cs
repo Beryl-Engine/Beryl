@@ -44,10 +44,10 @@ public sealed class Style
 		set => outlineColor = value;
 	}
 
-	/// <summary> The width of the solid outline. A width of zero disables the outline. </summary>
-	public float OutlineWidth
+	/// <summary> The width of the outline. </summary>
+	public Thickness OutlineWidth
 	{
-		get => outlineWidth ?? computed?.outlineWidth ?? 0;
+		get => outlineWidth ?? computed?.outlineWidth ?? default;
 		set => outlineWidth = value;
 	}
 
@@ -88,7 +88,7 @@ public sealed class Style
 
 	private Color? backgroundColor;
 	private Color? outlineColor;
-	private float? outlineWidth;
+	private Thickness? outlineWidth;
 	private Color? color;
 	private Corners? radius;
 	private Thickness? padding;

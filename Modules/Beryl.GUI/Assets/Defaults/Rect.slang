@@ -32,8 +32,8 @@ SHADER_PARAMETERS(
 	[DefaultFloat4(0, 0, 0, 0)]
     float4 OutlineColor;
 
-	[DefaultFloat(0)]
-    float OutlineWidth;
+	[DefaultFloat4(0, 0, 0, 0)]
+    float4 OutlineWidth;
 
 	[DefaultFloat2(1, 1)]
     float2 ViewportSize;
@@ -77,11 +77,36 @@ float4 Fragment(VertexOutput i) : SV_Target
         discard;
 
     float4 result = float4(Parameters.Color.rgb, Parameters.Color.a * coverage);
-    float outlineWidth = clamp(Parameters.OutlineWidth, 0.0, maxRadius);
+    float4 outlineWidths = max(Parameters.OutlineWidth, 0.0);
 
-    if (outlineWidth > 0.0 && Parameters.OutlineColor.a > 0.0)
+    if (Parameters.OutlineColor.a > 0.0 && (outlineWidths.x > 0.0 || outlineWidths.y > 0.0 || outlineWidths.z > 0.0 || outlineWidths.w > 0.0))
     {
-        float innerCoverage = saturate(0.5 - (distance + outlineWidth) / edgeWidth);
+        float2 halfSize = size * 0.5;
+        float innerLeft = -halfSize.x + outlineWidths.x;
+        float innerTop = -halfSize.y + outlineWidths.y;
+        float innerRight = halfSize.x - outlineWidths.z;
+        float innerBottom = halfSize.y - outlineWidths.w;
+        float2 innerSize = float2(innerRight - innerLeft, innerBottom - innerTop);
+        float innerCoverage = 0.0;
+
+        if (innerSize.x > 0.0 && innerSize.y > 0.0)
+        {
+            float2 innerCenter = float2((innerLeft + innerRight) * 0.5, (innerTop + innerBottom) * 0.5);
+            float maxInnerRadius = min(innerSize.x, innerSize.y) * 0.5;
+            float4 innerRadii = clamp(float4(
+                radii.x - max(outlineWidths.x, outlineWidths.y),
+                radii.y - max(outlineWidths.z, outlineWidths.y),
+                radii.z - max(outlineWidths.z, outlineWidths.w),
+                radii.w - max(outlineWidths.x, outlineWidths.w)
+            ), float4(0.0), float4(maxInnerRadius));
+            float2 innerP = p - innerCenter;
+            float innerRadius = innerP.x < 0.0 ? (innerP.y < 0.0 ? innerRadii.x : innerRadii.w) : (innerP.y < 0.0 ? innerRadii.y : innerRadii.z);
+            float2 innerQ = abs(innerP) - innerSize * 0.5 + innerRadius;
+            float innerDistance = length(max(innerQ, 0.0)) + min(max(innerQ.x, innerQ.y), 0.0) - innerRadius;
+            float innerEdgeWidth = max(fwidth(innerDistance), 0.0001);
+            innerCoverage = saturate(0.5 - innerDistance / innerEdgeWidth);
+        }
+
         float outlineCoverage = max(coverage - innerCoverage, 0.0);
         float4 outline = float4(Parameters.OutlineColor.rgb, Parameters.OutlineColor.a * outlineCoverage);
         float alpha = outline.a + result.a * (1.0 - outline.a);

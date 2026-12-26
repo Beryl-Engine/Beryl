@@ -65,6 +65,11 @@ HierarchyWindow #background
 	radius: 4;
 }
 
+SceneWindow #tab
+{
+	outline: 0 2 0 0 solid ACCENT_COLOR;
+}
+
 SceneWindow #content
 {
 	padding: 4 8 4 4;

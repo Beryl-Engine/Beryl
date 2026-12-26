@@ -34,13 +34,19 @@ public class PaintEngine
 	public void DrawRoundedRect(Rect rect, Color color, Corners radius) => DrawRoundedRect(rect, color, radius, Color.Transparent, 0);
 
 	/// <summary> Queues the given <see cref="Rect"/> to be drawn with rounded edges. </summary>
-	public void DrawRoundedRect(Rect rect, Color color, Corners radius, Color outlineColor, float outlineWidth)
+	public void DrawRoundedRect(Rect rect, Color color, Corners radius, Color outlineColor, float outlineWidth) => DrawRoundedRect(rect, color, radius, outlineColor, new Thickness(outlineWidth));
+
+	/// <summary> Queues the given <see cref="Rect"/> to be drawn with rounded edges. </summary>
+	public void DrawRoundedRect(Rect rect, Color color, Corners radius, Color outlineColor, Thickness outlineWidth)
 	{
-		outlineWidth = float.IsFinite(outlineWidth) ? Mathematics.Max(0, outlineWidth) : 0;
+		static float Normalize(float value) => float.IsFinite(value) ? Mathematics.Max(0, value) : 0;
+
+		outlineWidth = new Thickness(Normalize(outlineWidth.Left), Normalize(outlineWidth.Top), Normalize(outlineWidth.Right), Normalize(outlineWidth.Bottom));
 
 		rect = Snap(rect);
 
-		if (rect.Size.X <= 0 || rect.Size.Y <= 0 || (color.A <= 0 && (outlineColor.A <= 0 || outlineWidth <= 0)))
+		bool hasOutline = outlineColor.A > 0 && (outlineWidth.Left > 0 || outlineWidth.Top > 0 || outlineWidth.Right > 0 || outlineWidth.Bottom > 0);
+		if (rect.Size.X <= 0 || rect.Size.Y <= 0 || (color.A <= 0 && !hasOutline))
 			return;
 
 		float max = Mathematics.Min(rect.Size.X, rect.Size.Y) * 0.5f;
@@ -58,7 +64,7 @@ public class PaintEngine
 		Material material = new(rectShader);
 		material.SetProperty("Color", new ShaderValue.Vector(color.R, color.G, color.B, color.A));
 		material.SetProperty("OutlineColor", new ShaderValue.Vector(outlineColor.R, outlineColor.G, outlineColor.B, outlineColor.A));
-		material.SetProperty("OutlineWidth", new ShaderValue.Float(outlineWidth));
+		material.SetProperty("OutlineWidth", new ShaderValue.Vector(outlineWidth.Left, outlineWidth.Top, outlineWidth.Right, outlineWidth.Bottom));
 		material.SetProperty("RectPosition", new ShaderValue.Vector(rect.Position.X * CoordinateScale.X, rect.Position.Y * CoordinateScale.Y));
 		material.SetProperty("RectSize", new ShaderValue.Vector(rect.Size.X * CoordinateScale.X, rect.Size.Y * CoordinateScale.Y));
 		material.SetProperty("CornerRadii", new ShaderValue.Vector(radius.TopLeft, radius.TopRight, radius.BottomRight, radius.BottomLeft));

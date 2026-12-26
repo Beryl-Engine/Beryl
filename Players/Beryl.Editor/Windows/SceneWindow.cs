@@ -48,6 +48,38 @@ internal sealed class SceneWindow : DockableWindow
 			HorizontalAlignment = ListLayout.AxisAlignment.Stretch
 		};
 
+		Widget toolbar = new()
+		{
+			Name = "toolbar",
+			PreferredSize = new(0, 34),
+			HorizontalSizePolicy = SizePolicy.Expanding,
+			VerticalSizePolicy = SizePolicy.Fixed,
+			Layout = new ListLayout(ListLayout.ListDirection.Horizontal, 4f)
+			{
+				VerticalAlignment = ListLayout.AxisAlignment.Center
+			}
+		};
+
+		Button playButton = new("Play")
+		{
+			Name = "playButton"
+		};
+
+		Button pauseButton = new("Pause")
+		{
+			Name = "pauseButton"
+		};
+
+		Button stopButton = new("Stop")
+		{
+			Name = "stopButton"
+		};
+
+		toolbar.Children.Add(playButton);
+		toolbar.Children.Add(pauseButton);
+		toolbar.Children.Add(stopButton);
+
+		Content.Children.Add(toolbar);
 		Content.Children.Add(sceneView);
 	}
 

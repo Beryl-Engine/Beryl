@@ -21,7 +21,7 @@ internal static partial class StyleSheetParser
 					d.OutlineColor = ParseColor(value);
 					break;
 				case "outline-width":
-					d.OutlineWidth = ParseFloat(value);
+					d.OutlineWidth = ParseThickness(value);
 					break;
 				case "outline":
 					ParseOutline(d, value);
@@ -57,6 +57,8 @@ internal static partial class StyleSheetParser
 		if (parts.Length == 0)
 			throw new FormatException("Outline requires a width or color.");
 
+		List<float> widths = [];
+
 		foreach (string part in parts)
 		{
 			if (string.Equals(part, "solid", StringComparison.OrdinalIgnoreCase))
@@ -64,7 +66,7 @@ internal static partial class StyleSheetParser
 
 			if (string.Equals(part, "none", StringComparison.OrdinalIgnoreCase))
 			{
-				d.OutlineWidth = 0;
+				d.OutlineWidth = new Thickness(0);
 				continue;
 			}
 
@@ -74,8 +76,11 @@ internal static partial class StyleSheetParser
 				continue;
 			}
 
-			d.OutlineWidth = ParseFloat(part);
+			widths.Add(ParseFloat(part));
 		}
+
+		if (widths.Count > 0)
+			d.OutlineWidth = ParseThickness(widths.ToArray());
 	}
 
 	private static float ParseFloat(string value)
@@ -121,10 +126,10 @@ internal static partial class StyleSheetParser
 		};
 	}
 
-	private static Thickness ParseThickness(string value)
-	{
-		float[] parts = ParseValues(value);
+	private static Thickness ParseThickness(string value) => ParseThickness(ParseValues(value));
 
+	private static Thickness ParseThickness(float[] parts)
+	{
 		return parts.Length switch
 		{
 			1 => new Thickness(parts[0], parts[0], parts[0], parts[0]),
